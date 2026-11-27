@@ -6,7 +6,7 @@
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "test": "node --test resources/js/Pages/calendar-grid.test.js src/landingData.test.js"
+    "test": "node --test resources/js/Pages/calendar-grid.test.js src/landingData.test.js src/chatDemoState.test.js"
   },
   "dependencies": {
     "@inertiajs/react": "^3.9.1",

@@ -1,10 +1,14 @@
 const roomCategories = {
-  Standar: { name: 'Kosongan', features: [], description: '' },
+  Standar: { name: 'Kosongan', features: [], description: 'Ruang kosong yang siap kamu tata sesuai kebutuhan.' },
   Deluxe: { name: 'Isian', features: [], description: 'Isi kamar bisa disesuaikan dengan permintaanmu.' },
-  Premium: { name: 'Full', features: ['Kasur', 'Kipas', 'Gantungan', 'Lemari'], description: '' },
+  Premium: { name: 'Full', features: ['Kasur', 'Kipas', 'Gantungan', 'Lemari'], description: 'Perlengkapan utama sudah tersedia agar kamu bisa langsung menempati kamar.' },
 };
 
-export function getLandingRooms(roomTypes) {
+export function formatMonthlyPrice(amount) {
+  return `Rp${Number(amount).toLocaleString('id-ID')} / bulan`;
+}
+
+export function getLandingRooms(roomTypes, defaultPhotos = []) {
   return roomTypes.map((room, index) => {
     const category = roomCategories[room.name]
       ?? Object.values(roomCategories).find(item => item.name === room.name);
@@ -13,10 +17,10 @@ export function getLandingRooms(roomTypes) {
       id: String(index + 1).padStart(2, '0'),
       type: category?.name ?? room.name,
       name: 'KamarIjoku',
-      price: `Rp${Number(room.price_monthly).toLocaleString('id-ID')} / bulan`,
+      price: formatMonthlyPrice(room.price_monthly),
       features: category?.features ?? [],
       description: category?.description ?? '',
-      photos: (Array.isArray(room.photos) ? room.photos : []).slice(0, 4).map(photo => {
+      photos: (Array.isArray(room.photos) && room.photos.length ? room.photos : defaultPhotos).slice(0, 4).map(photo => {
         if (typeof photo === 'string') return { src: photo, alt: '' };
         return photo?.src ? photo : null;
       }),
@@ -34,12 +38,17 @@ export function buildRoomInquiry(room, requestedItems = [], note = '') {
   return [intro, ...details].filter(Boolean).join('\n');
 }
 
-// Ketersediaan landing page sesuai daftar terakhir dari pemilik kost.
-export const landingRoomAvailability = Array.from({ length: 10 }, (_, index) => {
-  const number = 101 + index;
+export function getLandingAvailability(availability = []) {
+  return availability.map(room => ({
+    id: String(room.number),
+    status: room.status === 'available' ? 'Kosong' : 'Terisi',
+  }));
+}
 
-  return {
-    id: String(number),
-    status: [101, 102, 103, 104, 105, 107].includes(number) ? 'Terisi' : 'Kosong',
-  };
-});
+export function describeAvailableRooms(inventory = []) {
+  const numbers = inventory.filter(room => room.status === 'Kosong').map(room => room.id);
+  if (!numbers.length) return 'Saat ini semua kamar sudah terisi.';
+  const list = numbers.length === 1 ? numbers[0] : `${numbers.slice(0, -1).join(', ')} dan ${numbers.at(-1)}`;
+
+  return `Saat ini kamar ${list} tersedia. Kamar lainnya sudah terisi.`;
+}

@@ -5,6 +5,7 @@ use App\Http\Controllers\TenantPaymentController;
 use App\Http\Controllers\TenantPortalController;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\EnsureTenant;
+use App\Services\RoomInventory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -14,8 +15,8 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
-Route::get('/', fn () => Inertia::render('Landing', ['roomTypes' => DB::table('room_types')->select('name', 'price_monthly', 'facilities')->orderBy('id')->get(), 'availability' => DB::table('rooms')->select('number', 'status')->orderBy('number')->get(), 'loggedIn' => Auth::check(), 'dashboardUrl' => Auth::check() && Auth::user()->role === 'owner' ? '/pemilik/dashboard' : '/penyewa/dashboard']));
-Route::get('/api/kamar/ketersediaan', fn () => response()->json(DB::table('rooms')->select('number', 'status')->orderBy('number')->get()));
+Route::get('/', fn () => Inertia::render('Landing', ['roomTypes' => fn () => DB::table('room_types')->select('name', 'price_monthly', 'facilities')->orderBy('id')->get(), 'availability' => fn () => RoomInventory::availability(), 'loggedIn' => Auth::check(), 'dashboardUrl' => Auth::check() && Auth::user()->role === 'owner' ? '/pemilik/dashboard' : '/penyewa/dashboard']));
+Route::get('/api/kamar/ketersediaan', fn () => response()->json(RoomInventory::availability())->header('Cache-Control', 'no-store'));
 Route::middleware('guest')->group(function () {
     Route::get('/login', fn () => Inertia::render('Login'))->name('login');
     Route::post('/login', function (Request $request) {
@@ -49,18 +50,20 @@ Route::get('/pemilik/dashboard', function (Request $request) {
 })->middleware('auth');
 Route::middleware(['auth', EnsureTenant::class, EnsurePasswordChanged::class])->prefix('penyewa')->group(function () {
     Route::get('/berkas/ktp', [TenantPortalController::class, 'ktp'])->middleware('signed')->name('tenant.ktp');
-    Route::post('/biodata/ktp', [TenantPortalController::class, 'ktpUpload']);
-    Route::put('/biodata', [TenantPortalController::class, 'profile']);
     Route::post('/tiket', [TenantPortalController::class, 'createTicket']);
     Route::get('/tiket/{ticket}', [TenantPortalController::class, 'ticket'])->whereNumber('ticket');
     Route::post('/tiket/{ticket}/pesan', [TenantPortalController::class, 'message'])->whereNumber('ticket')->middleware('throttle:20,1');
     Route::patch('/tiket/{ticket}/status', [TenantPortalController::class, 'ticketStatus'])->whereNumber('ticket');
     Route::put('/pengaturan/profil', [TenantPortalController::class, 'settings']);
+    Route::patch('/pengaturan/tema', [TenantPortalController::class, 'theme'])->middleware('throttle:60,1');
     Route::put('/pengaturan/password', [TenantPortalController::class, 'password']);
     Route::get('/foto', [TenantPortalController::class, 'avatar']);
     Route::post('/pengaturan/foto', [TenantPortalController::class, 'avatarUpload'])->middleware('throttle:10,1');
     Route::get('/tiket/{ticket}/lampiran/{message}/{index}', [TenantPortalController::class, 'attachment'])->middleware('signed')->name('tenant.ticket.attachment');
     Route::patch('/notifikasi/{notification}', [TenantPortalController::class, 'readNotification']);
+    Route::get('/pembayaran/gabungan', [TenantPaymentController::class, 'batchShow']);
+    Route::post('/pembayaran/gabungan/bukti', [TenantPaymentController::class, 'batchSubmit'])->middleware('throttle:10,1');
+    Route::post('/pembayaran/gabungan/simulasi', [TenantPaymentController::class, 'batchSimulate'])->middleware('throttle:10,1');
     Route::get('/pembayaran/{invoice}', [TenantPaymentController::class, 'show'])->whereNumber('invoice');
     Route::post('/pembayaran/{invoice}/bukti', [TenantPaymentController::class, 'submit'])->middleware('throttle:10,1');
     Route::post('/pembayaran/{invoice}/simulasi', [TenantPaymentController::class, 'simulate'])->middleware('throttle:10,1');

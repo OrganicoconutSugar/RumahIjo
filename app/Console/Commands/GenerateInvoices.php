@@ -35,7 +35,7 @@ class GenerateInvoices extends Command
                 }
                 DB::transaction(function () use ($tenancy, $period, $end, $due, $tenancyEnd, &$created) {
                     $number = 'RIJ-'.$tenancy->id.'-'.$period->format('Ym');
-                    if (! DB::table('invoices')->insertOrIgnore(['tenancy_id' => $tenancy->id, 'number' => $number, 'type' => 'rent', 'period_start' => $period->toDateString(), 'period_end' => $end->min($tenancyEnd)->toDateString(), 'amount' => $tenancy->monthly_price, 'due_date' => $due->toDateString(), 'status' => 'unpaid', 'created_at' => now(), 'updated_at' => now()])) {
+                    if (! DB::table('invoices')->insertOrIgnore(['tenancy_id' => $tenancy->id, 'number' => $number, 'type' => 'rent', 'period_start' => $period->toDateString(), 'period_end' => $end->min($tenancyEnd)->toDateString(), 'amount' => $tenancy->monthly_price, 'rent_amount' => $tenancy->monthly_price, 'water_amount' => 0, 'electricity_amount' => 0, 'due_date' => $due->toDateString(), 'status' => 'unpaid', 'created_at' => now(), 'updated_at' => now()])) {
                         return;
                     }
                     $created++;

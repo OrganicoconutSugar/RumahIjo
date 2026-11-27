@@ -15,6 +15,6 @@ class TenantProfilePolicy
 
     public function update(User $user, TenantProfile $model): Response
     {
-        return $this->view($user, $model);
+        return Response::denyAsNotFound();
     }
 }

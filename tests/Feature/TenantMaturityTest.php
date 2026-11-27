@@ -92,21 +92,73 @@ class TenantMaturityTest extends TestCase
         $this->post('/penyewa/pengaturan/foto', ['avatar' => UploadedFile::fake()->create('evil.svg', 1, 'image/svg+xml')])->assertSessionHasErrors('avatar');
     }
 
-    public function test_ktp_requires_consent_signed_url_and_own_session(): void
+    public function test_avatar_keeps_transparent_areas_white_instead_of_black(): void
+    {
+        Storage::fake('local');
+        $user = $this->tenant();
+        $source = imagecreatetruecolor(300, 300);
+        imagesavealpha($source, true);
+        imagefill($source, 0, 0, imagecolorallocatealpha($source, 0, 0, 0, 127));
+
+        $this->actingAs($user)->post('/penyewa/pengaturan/foto', ['avatar' => $this->uploadedImage($source, 'png')])->assertRedirect();
+
+        [$red, $green, $blue] = $this->avatarPixel($user->fresh(), 200, 200);
+        $this->assertGreaterThan(240, min($red, $green, $blue));
+    }
+
+    public function test_avatar_from_phone_camera_is_rotated_using_exif_orientation(): void
+    {
+        Storage::fake('local');
+        $user = $this->tenant();
+        $source = imagecreatetruecolor(200, 100);
+        imagefilledrectangle($source, 0, 0, 99, 99, imagecolorallocate($source, 255, 0, 0));
+        imagefilledrectangle($source, 100, 0, 199, 99, imagecolorallocate($source, 0, 0, 255));
+        $exifRotateClockwise = "\xFF\xE1\x00\x22Exif\x00\x00MM\x00\x2A\x00\x00\x00\x08\x00\x01\x01\x12\x00\x03\x00\x00\x00\x01\x00\x06\x00\x00\x00\x00\x00\x00";
+
+        $this->actingAs($user)->post('/penyewa/pengaturan/foto', ['avatar' => $this->uploadedImage($source, 'jpg', $exifRotateClockwise)])->assertRedirect();
+
+        [$topRightRed, , $topRightBlue] = $this->avatarPixel($user->fresh(), 380, 20);
+        [$bottomLeftRed, , $bottomLeftBlue] = $this->avatarPixel($user->fresh(), 20, 380);
+        $this->assertGreaterThan($topRightBlue, $topRightRed);
+        $this->assertGreaterThan($bottomLeftRed, $bottomLeftBlue);
+    }
+
+    private function uploadedImage(\GdImage $image, string $extension, string $exifSegment = ''): UploadedFile
+    {
+        ob_start();
+        $extension === 'png' ? imagepng($image) : imagejpeg($image, null, 95);
+        $bytes = ob_get_clean();
+        if ($exifSegment !== '') {
+            $bytes = substr($bytes, 0, 2).$exifSegment.substr($bytes, 2);
+        }
+        $path = tempnam(sys_get_temp_dir(), 'avatar').'.'.$extension;
+        file_put_contents($path, $bytes);
+
+        return new UploadedFile($path, 'photo.'.$extension, null, null, true);
+    }
+
+    /** @return array{0: int, 1: int, 2: int} */
+    private function avatarPixel(User $user, int $x, int $y): array
+    {
+        $avatar = imagecreatefromstring(Storage::disk('local')->get($user->avatar_path));
+        $color = imagecolorat($avatar, $x, $y);
+
+        return [($color >> 16) & 0xFF, ($color >> 8) & 0xFF, $color & 0xFF];
+    }
+
+    public function test_tenant_can_view_own_private_ktp_but_cannot_replace_it(): void
     {
         Storage::fake('local');
         $one = $this->tenant();
         $two = $this->tenant();
-        $file = UploadedFile::fake()->image('ktp.png');
-        $this->actingAs($one)->post('/penyewa/biodata/ktp', ['ktp' => $file])->assertSessionHasErrors('consent');
-        $this->post('/penyewa/biodata/ktp', ['ktp' => $file, 'consent' => true])->assertRedirect();
-        $path = TenantProfile::where('user_id', $one->id)->value('ktp_path');
-        Storage::disk('local')->assertExists($path);
-        $this->get('/penyewa/berkas/ktp')->assertForbidden();
+        Storage::disk('local')->put('ktp/contoh.png', 'contoh');
+        TenantProfile::create(['user_id' => $one->id, 'ktp_path' => 'ktp/contoh.png']);
+
+        $this->actingAs($one)->post('/penyewa/biodata/ktp', ['ktp' => UploadedFile::fake()->image('lain.png')])->assertNotFound();
         $url = URL::temporarySignedRoute('tenant.ktp', now()->addMinutes(5));
         $this->get($url)->assertOk();
         $this->actingAs($two)->get($url)->assertNotFound();
-        $this->assertDatabaseHas('audit_logs', ['actor_id' => $one->id, 'action' => 'profile.ktp_updated']);
+        $this->assertSame('ktp/contoh.png', TenantProfile::where('user_id', $one->id)->value('ktp_path'));
     }
 
     public function test_qris_proof_stays_pending_and_duplicate_submission_is_rejected(): void
@@ -115,7 +167,7 @@ class TenantMaturityTest extends TestCase
         Queue::fake();
         $user = $this->tenant();
         $invoice = $this->invoice($user);
-        $body = ['proof' => UploadedFile::fake()->image('proof.png'), 'paid_amount' => 850000, 'payment_reference' => 'REF-123', 'acknowledge' => true, 'status' => 'paid'];
+        $body = ['proof' => UploadedFile::fake()->image('proof.png'), 'status' => 'paid'];
         $this->actingAs($user)->post('/penyewa/pembayaran/'.$invoice->id.'/bukti', $body)->assertRedirect();
         $this->assertSame('pending', $invoice->fresh()->status);
         $payment = Payment::first();
@@ -132,12 +184,13 @@ class TenantMaturityTest extends TestCase
         $this->assertDatabaseHas('notifications', ['notifiable_id' => $user->id]);
     }
 
-    public function test_qris_wrong_amount_does_not_create_payment(): void
+    public function test_payment_amount_is_always_derived_from_the_invoice(): void
     {
+        Storage::fake('local');
         $user = $this->tenant();
         $invoice = $this->invoice($user);
-        $this->actingAs($user)->post('/penyewa/pembayaran/'.$invoice->id.'/bukti', ['proof' => UploadedFile::fake()->image('proof.png'), 'paid_amount' => 100, 'payment_reference' => 'REF', 'acknowledge' => true])->assertSessionHasErrors('paid_amount');
-        $this->assertDatabaseCount('payments', 0);
+        $this->actingAs($user)->post('/penyewa/pembayaran/'.$invoice->id.'/bukti', ['proof' => UploadedFile::fake()->image('proof.png'), 'paid_amount' => 100])->assertRedirect();
+        $this->assertDatabaseHas('payments', ['invoice_id' => $invoice->id, 'gross_amount' => $invoice->amount, 'status' => 'pending']);
     }
 
     public function test_payment_review_is_idempotent_and_cannot_downgrade_paid(): void
@@ -244,6 +297,8 @@ class TenantMaturityTest extends TestCase
         $this->assertNotNull(DB::table('notifications')->value('read_at'));
         $this->put('/penyewa/pengaturan/profil', ['name' => 'Nama baru', 'phone' => '08123', 'theme' => 'light', 'email_invoice_notifications' => true, 'email_ticket_notifications' => false, 'role' => 'owner'])->assertRedirect();
         $this->assertSame('tenant', $user->fresh()->role);
+        $this->assertSame($user->name, $user->fresh()->name);
+        $this->assertNotSame('08123', $user->fresh()->phone);
         $this->assertTrue($user->fresh()->email_invoice_notifications);
     }
 
@@ -283,9 +338,10 @@ class TenantMaturityTest extends TestCase
     {
         Storage::fake('local');
         $user = $this->tenant();
-        $this->actingAs($user)->post('/penyewa/biodata/ktp', ['ktp' => UploadedFile::fake()->image('ktp.png'), 'consent' => true])->assertRedirect();
+        Storage::disk('local')->put('ktp/contoh.png', 'contoh');
+        TenantProfile::create(['user_id' => $user->id, 'ktp_path' => 'ktp/contoh.png']);
         $url = URL::temporarySignedRoute('tenant.ktp', now()->subMinute());
-        $this->get($url)->assertForbidden();
+        $this->actingAs($user)->get($url)->assertForbidden();
     }
 
     public function test_invoice_dates_remain_local_calendar_dates_in_inertia(): void

@@ -28,9 +28,9 @@ class QrisPaymentTest extends TestCase
         return Invoice::create(['tenancy_id' => $tenancy, 'number' => 'QRIS-'.random_int(100000, 999999), 'type' => 'rent', 'period_start' => '2026-10-01', 'period_end' => '2026-10-31', 'amount' => 850000, 'due_date' => '2026-11-05', 'status' => 'unpaid', ...$attributes]);
     }
 
-    private function submission(string $reference): array
+    private function submission(): array
     {
-        return ['proof' => UploadedFile::fake()->image('proof.png'), 'paid_amount' => 850000, 'payment_reference' => $reference, 'acknowledge' => true];
+        return ['proof' => UploadedFile::fake()->image('proof.png')];
     }
 
     public function test_payment_page_embeds_the_invoice_amount_in_the_qris_payload(): void
@@ -80,43 +80,28 @@ class QrisPaymentTest extends TestCase
         Exceptions::assertReported(InvalidArgumentException::class);
     }
 
-    public function test_reference_already_used_by_a_pending_payment_is_rejected_for_another_invoice(): void
-    {
-        Storage::fake('local');
-        $user = User::factory()->create(['role' => 'tenant'])->refresh();
-        $first = $this->invoice($user);
-        $second = $this->invoice($user);
-        $this->actingAs($user)->post('/penyewa/pembayaran/'.$first->id.'/bukti', $this->submission('REF-SAMA'))->assertRedirect();
-
-        $this->post('/penyewa/pembayaran/'.$second->id.'/bukti', $this->submission('REF-SAMA'))->assertSessionHasErrors(['payment_reference' => 'Nomor referensi ini sudah dipakai pada pembayaran lain.']);
-
-        $this->assertSame(1, Payment::count());
-        $this->assertSame('unpaid', $second->fresh()->status);
-    }
-
-    public function test_reference_reuse_is_detected_regardless_of_case_and_surrounding_spaces(): void
-    {
-        Storage::fake('local');
-        $user = User::factory()->create(['role' => 'tenant'])->refresh();
-        $first = $this->invoice($user);
-        $second = $this->invoice($user);
-        $this->actingAs($user)->post('/penyewa/pembayaran/'.$first->id.'/bukti', $this->submission('ref-abc123'))->assertRedirect();
-
-        $this->post('/penyewa/pembayaran/'.$second->id.'/bukti', $this->submission('  REF-abc123 '))->assertSessionHasErrors('payment_reference');
-
-        $this->assertSame('REF-ABC123', Payment::first()->transaction_id);
-        $this->assertSame(1, Payment::count());
-    }
-
-    public function test_reference_of_a_rejected_payment_can_be_submitted_again(): void
+    public function test_proof_only_creates_a_pending_payment_for_the_invoice_amount(): void
     {
         Storage::fake('local');
         $user = User::factory()->create(['role' => 'tenant'])->refresh();
         $invoice = $this->invoice($user);
-        Payment::create(['invoice_id' => $invoice->id, 'gateway' => 'qris_static', 'order_id' => 'OLD', 'gross_amount' => 850000, 'status' => 'failed', 'transaction_id' => 'REF-ULANG']);
 
-        $this->actingAs($user)->post('/penyewa/pembayaran/'.$invoice->id.'/bukti', $this->submission('REF-ULANG'))->assertRedirect();
+        $this->actingAs($user)->post('/penyewa/pembayaran/'.$invoice->id.'/bukti', $this->submission())->assertRedirect();
 
-        $this->assertDatabaseHas('payments', ['invoice_id' => $invoice->id, 'status' => 'pending', 'transaction_id' => 'REF-ULANG']);
+        $payment = Payment::firstOrFail();
+        $this->assertSame(850000, $payment->gross_amount);
+        $this->assertNull($payment->transaction_id);
+        $this->assertSame('pending', $payment->status);
+        $this->assertSame('pending', $invoice->fresh()->status);
+        Storage::disk('local')->assertExists($payment->proof_path);
+    }
+
+    public function test_proof_is_required(): void
+    {
+        $user = User::factory()->create(['role' => 'tenant'])->refresh();
+        $invoice = $this->invoice($user);
+
+        $this->actingAs($user)->post('/penyewa/pembayaran/'.$invoice->id.'/bukti', [])->assertSessionHasErrors('proof');
+        $this->assertDatabaseCount('payments', 0);
     }
 }

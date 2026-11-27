@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\TenantProfile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
@@ -23,16 +23,17 @@ class PortalFlowsTest extends TestCase
         }
     }
 
-    public function test_biodata_validates_and_encrypts_nik(): void
+    public function test_tenant_can_preview_biodata_but_cannot_edit_it(): void
     {
         $user = User::factory()->create(['role' => 'tenant'])->refresh();
-        $this->actingAs($user)->put('/penyewa/biodata', [])->assertSessionHasErrors(['full_name', 'consent']);
-        $data = ['full_name' => 'Budi', 'phone' => '08123456789', 'gender' => 'male', 'birth_place' => 'Bandung', 'birth_date' => '1999-01-01', 'nik' => '3201000000000001', 'occupation' => 'Mahasiswa', 'origin_address' => 'Bandung', 'emergency_name' => 'Ibu', 'emergency_relation' => 'Ibu', 'emergency_phone' => '08123', 'consent' => true];
-        $this->actingAs($user)->put('/penyewa/biodata', $data)->assertRedirect();
-        $saved = DB::table('tenant_profiles')->where('user_id', $user->id)->first();
-        $this->assertNotSame($data['nik'], $saved->nik);
-        $this->assertSame($data['nik'], Crypt::decryptString($saved->nik));
-        $this->actingAs($user)->get('/penyewa/biodata')->assertOk()->assertDontSee($data['nik']);
+        $profile = new TenantProfile(['user_id' => $user->id, 'full_name' => 'Data Contoh', 'nik' => '0000000000000000']);
+        $profile->save();
+
+        $this->actingAs($user)->get('/penyewa/biodata')->assertOk()->assertDontSee('0000000000000000');
+        $this->put('/penyewa/biodata', ['full_name' => 'Diubah'])->assertStatus(405);
+        $this->post('/penyewa/biodata/ktp', [])->assertNotFound();
+        $this->assertSame('Data Contoh', $profile->fresh()->full_name);
+        $this->assertNotSame('0000000000000000', DB::table('tenant_profiles')->where('user_id', $user->id)->value('nik'));
     }
 
     public function test_tickets_are_scoped_to_owner_and_messages_are_saved(): void

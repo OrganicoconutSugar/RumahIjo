@@ -40,6 +40,7 @@ class TenantPortalController extends Controller
             $nik = $model->nik;
             $profile['nik_masked'] = $nik ? substr($nik, 0, 4).'••••••••'.substr($nik, -4) : null;
             $profile['ktp_url'] = $model->ktp_path ? URL::temporarySignedRoute('tenant.ktp', now()->addMinutes(10)) : null;
+            $profile['ktp_is_image'] = $model->ktp_path && in_array(strtolower(pathinfo($model->ktp_path, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png'], true);
         }
         $tickets = DB::table('tickets')->where('user_id', $user->id)->orderByDesc('last_message_at')->get();
         $unread = DB::table('ticket_messages')->whereIn('ticket_id', $tickets->pluck('id'))->where('sender_id', '!=', $user->id)->whereNull('read_at')->selectRaw('ticket_id, count(*) as total')->groupBy('ticket_id')->pluck('total', 'ticket_id');
@@ -50,64 +51,13 @@ class TenantPortalController extends Controller
         return Inertia::render('Dashboard', ['events' => $page === 'kalender' ? DB::table('calendar_events')->where('user_id', $user->id)->orderBy('starts_at')->get() : [], 'page' => $page, 'user' => $user->portalData(), 'tenancy' => $this->tenancy($request), 'profile' => $profile, 'completion' => $model?->completion($user) ?? 0, 'invoices' => $this->invoices($request), 'tickets' => $tickets, 'announcements' => DB::table('announcements')->where('published_at', '<=', now())->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))->orderByDesc('published_at')->limit(3)->get()]);
     }
 
-    public function profile(Request $request)
-    {
-        $profile = TenantProfile::firstOrNew(['user_id' => $request->user()->id]);
-        Gate::authorize('update', $profile);
-        $data = $request->validate(['full_name' => 'required|string|max:255', 'gender' => 'required|in:male,female', 'birth_place' => 'required|string|max:255', 'birth_date' => 'required|date|before:today', 'nik' => ($profile->nik ? 'nullable' : 'required').'|digits:16', 'occupation' => 'required|string|max:255', 'institution' => 'nullable|string|max:255', 'origin_address' => 'required|string|max:2000', 'emergency_name' => 'required|string|max:255', 'emergency_relation' => 'required|string|max:255', 'emergency_phone' => 'required|string|max:30', 'phone' => 'required|string|max:30', 'consent' => 'accepted']);
-        unset($data['consent']);
-        $phone = $data['phone'];
-        unset($data['phone']);
-        if (empty($data['nik'])) {
-            unset($data['nik']);
-        }
-        DB::transaction(function () use ($request, $data, $profile, $phone) {
-            $profile->fill($data);
-            $changed = array_keys($profile->getDirty());
-            $profile->consent_at ??= now();
-            $profile->completed_at = $profile->completion($request->user()->forceFill(['phone' => $phone])) === 100 ? ($profile->completed_at ?? now()) : null;
-            $profile->save();
-            $request->user()->forceFill(['phone' => $phone])->save();
-            if ($changed) {
-                PortalActivity::audit($request->user()->id, 'profile.updated', 'profile', $profile->id, $changed);
-            }
-        });
-
-        return back()->with('success', 'Biodata berhasil disimpan.');
-    }
-
-    public function ktpUpload(Request $request)
-    {
-        $request->validate(['ktp' => 'required|file|mimes:jpg,jpeg,png,pdf|max:3072', 'consent' => 'accepted']);
-        $profile = TenantProfile::firstOrNew(['user_id' => $request->user()->id]);
-        Gate::authorize('update', $profile);
-        $old = $profile->ktp_path;
-        $path = $request->file('ktp')->store('ktp', 'local');
-        try {
-            DB::transaction(function () use ($request, $profile, $path) {
-                $profile->ktp_path = $path;
-                $profile->consent_at ??= now();
-                $profile->completed_at = $profile->completion($request->user()) === 100 ? ($profile->completed_at ?? now()) : null;
-                $profile->save();
-                PortalActivity::audit($request->user()->id, 'profile.ktp_updated', 'profile', $profile->id, ['ktp_path']);
-            });
-        } catch (\Throwable $e) {
-            Storage::disk('local')->delete($path);
-            throw $e;
-        }if ($old) {
-            Storage::disk('local')->delete($old);
-        }
-
-        return back()->with('success', 'KTP tersimpan secara privat.');
-    }
-
     public function ktp(Request $request)
     {
         $profile = TenantProfile::where('user_id', $request->user()->id)->firstOrFail();
         Gate::authorize('view', $profile);
         abort_unless($profile->ktp_path && Storage::disk('local')->exists($profile->ktp_path), 404);
 
-        return Storage::disk('local')->download($profile->ktp_path, 'ktp.'.pathinfo($profile->ktp_path, PATHINFO_EXTENSION), ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
+        return Storage::disk('local')->response($profile->ktp_path, 'ktp.'.pathinfo($profile->ktp_path, PATHINFO_EXTENSION), ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
     }
 
     public function avatar(Request $request)
@@ -123,10 +73,12 @@ class TenantPortalController extends Controller
         $request->validate(['avatar' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048|dimensions:max_width=4096,max_height=4096']);
         $image = imagecreatefromstring($request->file('avatar')->get());
         abort_unless($image, 422);
+        $image = $this->applyExifOrientation($image, $request->file('avatar')->getRealPath());
         $w = imagesx($image);
         $h = imagesy($image);
         $size = min($w, $h);
         $square = imagecreatetruecolor(400, 400);
+        imagefill($square, 0, 0, imagecolorallocate($square, 255, 255, 255));
         imagecopyresampled($square, $image, 0, 0, (int) (($w - $size) / 2), (int) (($h - $size) / 2), 400, 400, $size, $size);
         ob_start();
         imagejpeg($square, null, 88);
@@ -149,6 +101,30 @@ class TenantPortalController extends Controller
         }
 
         return back()->with('success', 'Foto profil berhasil diperbarui.');
+    }
+
+    /**
+     * Putar foto sesuai orientasi EXIF dari kamera agar foto HP tidak tampil miring.
+     */
+    private function applyExifOrientation(\GdImage $image, string $path): \GdImage
+    {
+        $orientation = 1;
+        if (function_exists('exif_read_data') && @exif_imagetype($path) === IMAGETYPE_JPEG) {
+            $orientation = (int) (@exif_read_data($path)['Orientation'] ?? 1);
+        }
+        $rotated = match ($orientation) {
+            3 => imagerotate($image, 180, 0),
+            6 => imagerotate($image, -90, 0),
+            8 => imagerotate($image, 90, 0),
+            default => $image,
+        };
+        if ($rotated !== $image && $rotated !== false) {
+            imagedestroy($image);
+
+            return $rotated;
+        }
+
+        return $image;
     }
 
     public function ticket(Request $request, Ticket $ticket)
@@ -229,10 +205,18 @@ class TenantPortalController extends Controller
 
     public function settings(Request $request)
     {
-        $data = $request->validate(['name' => 'required|string|max:255', 'phone' => 'nullable|string|max:30', 'theme' => 'required|in:light,dark,system', 'email_invoice_notifications' => 'required|boolean', 'email_ticket_notifications' => 'required|boolean']);
+        $data = $request->validate(['theme' => 'required|in:light,dark,system', 'email_invoice_notifications' => 'required|boolean', 'email_ticket_notifications' => 'required|boolean']);
         $request->user()->forceFill($data)->save();
 
         return back()->with('success', 'Pengaturan tersimpan.');
+    }
+
+    public function theme(Request $request)
+    {
+        $data = $request->validate(['theme' => 'required|in:light,dark,system']);
+        $request->user()->forceFill($data)->save();
+
+        return back();
     }
 
     public function password(Request $request)

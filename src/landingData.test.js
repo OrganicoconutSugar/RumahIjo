@@ -1,21 +1,25 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildRoomInquiry, getLandingRooms, landingRoomAvailability } from './landingData.js';
+import { buildRoomInquiry, describeAvailableRooms, getLandingRooms, getLandingAvailability } from './landingData.js';
 
-test('landing categories show the owner’s furniture choices while retaining source prices', () => {
+test('landing categories show the owner’s furniture choices and the monthly prices stored in the database', () => {
   const rooms = getLandingRooms([
-    { name: 'Standar', price_monthly: 850000, facilities: '["WiFi", "Kasur"]' },
-    { name: 'Deluxe', price_monthly: 1200000, facilities: '["WiFi"]' },
-    { name: 'Premium', price_monthly: 1600000, facilities: '["AC"]' },
+    { name: 'Standar', price_monthly: 500000, facilities: '["Air PDAM", "Kasur"]' },
+    { name: 'Deluxe', price_monthly: 700000, facilities: '["Air PDAM"]' },
+    { name: 'Premium', price_monthly: 850000, facilities: '["AC"]' },
   ]);
 
   assert.deepEqual(rooms.map(room => room.type), ['Kosongan', 'Isian', 'Full']);
   assert.deepEqual(rooms[0].features, []);
-  assert.equal(rooms[0].description, '');
+  assert.match(rooms[0].description, /tata/);
   assert.match(rooms[1].description, /permintaan/);
   assert.deepEqual(rooms[1].features, []);
   assert.deepEqual(rooms[2].features, ['Kasur', 'Kipas', 'Gantungan', 'Lemari']);
-  assert.equal(rooms[0].price, 'Rp850.000 / bulan');
+  assert.deepEqual(rooms.map(room => room.price), [
+    'Rp500.000 / bulan',
+    'Rp700.000 / bulan',
+    'Rp850.000 / bulan',
+  ]);
   assert.deepEqual(getLandingRooms([{ name: 'Full', price_monthly: 800000 }])[0].features, rooms[2].features);
 });
 
@@ -36,8 +40,38 @@ test('the gallery keeps four ordered photo slots, including unavailable photos',
   assert.deepEqual(getLandingRooms([{ name: 'Standar', price_monthly: 650000 }])[0].photos, []);
 });
 
-test('availability includes exactly 101–110 with the six occupied rooms supplied by the owner', () => {
-  assert.deepEqual(landingRoomAvailability.map(room => room.id), Array.from({ length: 10 }, (_, i) => String(101 + i)));
-  assert.deepEqual(landingRoomAvailability.filter(room => room.status === 'Terisi').map(room => room.id), ['101', '102', '103', '104', '105', '107']);
-  assert.deepEqual(landingRoomAvailability.filter(room => room.status === 'Kosong').map(room => room.id), ['106', '108', '109', '110']);
+test('room availability follows the status stored in the database', () => {
+  const inventory = getLandingAvailability([
+    { number: '104', status: 'occupied' },
+    { number: 105, status: 'available' },
+    { number: '108', status: 'maintenance' },
+    { number: '109', status: 'available' },
+  ]);
+
+  assert.deepEqual(inventory, [
+    { id: '104', status: 'Terisi' },
+    { id: '105', status: 'Kosong' },
+    { id: '108', status: 'Terisi' },
+    { id: '109', status: 'Kosong' },
+  ]);
+  assert.deepEqual(getLandingAvailability([]), []);
+  assert.equal(describeAvailableRooms(inventory), 'Saat ini kamar 105 dan 109 tersedia. Kamar lainnya sudah terisi.');
+  assert.equal(describeAvailableRooms(inventory.slice(0, 2)), 'Saat ini kamar 105 tersedia. Kamar lainnya sudah terisi.');
+  assert.equal(describeAvailableRooms([{ id: '101', status: 'Terisi' }]), 'Saat ini semua kamar sudah terisi.');
+});
+
+test('all room categories use the supplied shared photos while dedicated galleries take priority', () => {
+  const sharedPhotos = ['/entrance.jpg', '/corner.jpg', '/counter.jpg', '/bathroom.jpg'];
+  const rooms = getLandingRooms([
+    { name: 'Standar', price_monthly: 650000 },
+    { name: 'Deluxe', price_monthly: 700000, photos: [] },
+    { name: 'Premium', price_monthly: 800000 },
+    { name: 'Full', price_monthly: 800000, photos: [{ src: '/dedicated.jpg', alt: 'Kamar khusus' }] },
+  ], sharedPhotos);
+
+  for (const room of rooms.slice(0, 3)) {
+    assert.deepEqual(room.photos.map(photo => photo.src), sharedPhotos);
+  }
+  assert.deepEqual(rooms[3].photos, [{ src: '/dedicated.jpg', alt: 'Kamar khusus' }]);
+  assert.equal(sharedPhotos[0], '/entrance.jpg');
 });

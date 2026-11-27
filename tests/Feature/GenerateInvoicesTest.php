@@ -29,7 +29,7 @@ class GenerateInvoicesTest extends TestCase
 
         $this->artisan('invoices:generate')->assertSuccessful();
 
-        $this->assertDatabaseHas('invoices', ['tenancy_id' => $tenancy, 'period_start' => '2026-11-01', 'due_date' => '2026-11-05', 'status' => 'unpaid', 'amount' => 850000]);
+        $this->assertDatabaseHas('invoices', ['tenancy_id' => $tenancy, 'period_start' => '2026-11-01', 'due_date' => '2026-11-05', 'status' => 'unpaid', 'amount' => 850000, 'rent_amount' => 850000, 'water_amount' => 0, 'electricity_amount' => 0]);
         $this->assertDatabaseMissing('invoices', ['period_start' => '2026-10-01']);
         $this->assertDatabaseMissing('invoices', ['period_start' => '2026-12-01']);
     }

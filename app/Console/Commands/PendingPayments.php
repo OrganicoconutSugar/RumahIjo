@@ -13,7 +13,11 @@ class PendingPayments extends Command
 
     public function handle(): int
     {
-        $rows = Payment::with('invoice')->where('status', 'pending')->where('gateway', 'qris_static')->get()->map(fn ($payment) => [$payment->id, $payment->invoice->number, $payment->gross_amount, $payment->transaction_id, storage_path('app/private/'.$payment->getRawOriginal('proof_path'))])->all();
+        $rows = Payment::with(['invoice', 'invoices'])->where('status', 'pending')->where('gateway', 'qris_static')->get()->map(function ($payment) {
+            $numbers = $payment->invoices->pluck('number')->implode(', ') ?: $payment->invoice->number;
+
+            return [$payment->id, $numbers, $payment->gross_amount, $payment->transaction_id, storage_path('app/private/'.$payment->getRawOriginal('proof_path'))];
+        })->all();
         $this->table(['ID', 'Tagihan', 'Nominal', 'Referensi', 'Bukti privat lokal'], $rows);
 
         return self::SUCCESS;

@@ -1,0 +1,52 @@
+/* Tombol tema di toolbar dan penyempurnaan mode gelap (hijau tua, bukan hitam). */
+.portal{transition:background-color .25s ease,color .25s ease}
+.theme-toggle{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 13px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);font:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:background-color .2s ease,transform .2s ease}
+.theme-toggle:hover{background:var(--surface-soft)}
+.theme-toggle:active{transform:scale(.96)}
+.theme-toggle svg{flex:none}
+@media(max-width:600px){.theme-toggle{width:36px;padding:0;justify-content:center}.theme-toggle span{display:none}}
+@media(prefers-reduced-motion:reduce){.portal,.theme-toggle{transition:none}}
+
+.portal[data-theme=dark]{--accent-soft:#3a5a40;--danger:#f1b7a2}
+.portal[data-theme=dark] .field{color:var(--muted)}
+.portal[data-theme=dark] .field input:disabled{background:#223629;color:#8fa58f}
+.portal[data-theme=dark] .field .error,.portal[data-theme=dark] .error{color:var(--danger)}
+.portal[data-theme=dark] .success{color:#bfe6b9!important}
+.portal[data-theme=dark] .portal small,.portal[data-theme=dark] small,.portal[data-theme=dark] .sidebar-user small,.portal[data-theme=dark] .account small,.portal[data-theme=dark] .portal-brand small,.portal[data-theme=dark] aside .nav-group{color:var(--muted)!important}
+.portal[data-theme=dark] .brand-mark{background:var(--surface-soft)}
+.portal[data-theme=dark] .brand-accent{color:#9dc49a}
+.portal[data-theme=dark] .avatar,.portal[data-theme=dark] .account .avatar,.portal[data-theme=dark] .sidebar-user .avatar,.portal[data-theme=dark] .avatar-editor .avatar-large{background:#3d5c43;color:#e4efe2}
+.portal[data-theme=dark] aside .logout{background:var(--surface-soft);color:var(--accent)}
+.portal[data-theme=dark] aside .nav-item:hover{background:var(--surface-soft);color:var(--text)}
+.portal[data-theme=dark] .menu-toggle{background:var(--surface);color:var(--accent)}
+.portal[data-theme=dark] .header-crumb,.portal[data-theme=dark] .section-date,.portal[data-theme=dark] .muted-note,.portal[data-theme=dark] .calendar-private-note{color:var(--muted)}
+.portal[data-theme=dark] .header-crumb span{color:#6f8a74}
+.portal[data-theme=dark] .notification-list,.portal[data-theme=dark] .agenda-dialog{background:var(--surface);color:var(--text);border-color:var(--border)}
+.portal[data-theme=dark] .agenda-dialog::backdrop{background:#0d1d12a6}
+.portal[data-theme=dark] .agenda-dialog-head small{color:var(--muted)}
+.portal[data-theme=dark] .notification-list article{border-color:var(--border)}
+.portal[data-theme=dark] .notification-list article.unread{border-left-color:#8fbf8a}
+.portal[data-theme=dark] .notification-list button,.portal[data-theme=dark] .text-link,.portal[data-theme=dark] .notice a,.portal[data-theme=dark] .cards a,.portal[data-theme=dark] .panel-heading>a{color:var(--accent)}
+.portal[data-theme=dark] .notification-count,.portal[data-theme=dark] .announcement-count{background:var(--accent-soft);color:#dcefd8}
+.portal[data-theme=dark] .secondary-action,.portal[data-theme=dark] .tabs button{background:var(--surface-soft);color:var(--accent)}
+.portal[data-theme=dark] .tabs button.selected{background:#4d7a56;color:#fff}
+.portal[data-theme=dark] .soft-panel{background:var(--surface-soft)}
+.portal[data-theme=dark] .details>div{color:var(--muted)}
+.portal[data-theme=dark] .badge{background:#3a5240;color:#cfe0cb}
+.portal[data-theme=dark] .badge.paid,.portal[data-theme=dark] .badge.resolved,.portal[data-theme=dark] .badge.approved{background:#2f5a3a;color:#bfe6b9}
+.portal[data-theme=dark] .badge.overdue,.portal[data-theme=dark] .badge.rejected{background:#5a362b;color:#f1b7a2}
+.portal[data-theme=dark] .badge.pending,.portal[data-theme=dark] .badge.open,.portal[data-theme=dark] .badge.unpaid,.portal[data-theme=dark] .badge.in_progress{background:#5a4a24;color:#ecd18a}
+.portal[data-theme=dark] .event-card{background:#2f4a36;border-color:#426549;color:#e4efe2}
+.portal[data-theme=dark] .event-card.personal{background:#3b3550;border-color:#51476b;color:#e4dcf2}
+.portal[data-theme=dark] .event-card.other{background:#4a4126;border-color:#675a33;color:#f0e4bf}
+.portal[data-theme=dark] .event-avatar{background:#3d5c43}
+.portal[data-theme=dark] .calendar-table td .is-today,.portal[data-theme=dark] .mini-month td .today{border-color:#8fbf8a}
+.portal[data-theme=dark] .delete-event{color:var(--danger)}
+.portal[data-theme=dark] .field textarea,.portal[data-theme=dark] .chat-form textarea{background:#193325;color:#fff;border-color:var(--border)}
+.portal[data-theme=dark] .chat-form textarea::placeholder,.portal[data-theme=dark] .field input::placeholder{color:#8fa58f}
+.portal[data-theme=dark] .details>div{border-color:var(--border)}
+.portal[data-theme=dark] .schedule-day-heading strong,.portal[data-theme=dark] .is-today .schedule-day-heading>div>span{color:var(--accent)}
+.portal[data-theme=dark] .payment-progress li{color:var(--muted)}
+.portal[data-theme=dark] .payment-progress li.active{color:var(--accent)}
+.portal[data-theme=dark] .payment-progress li>span{border-color:var(--border)}
+.portal[data-theme=dark] .payment-progress li.active>span{background:var(--accent-soft);border-color:#4d7a56;color:#fff}

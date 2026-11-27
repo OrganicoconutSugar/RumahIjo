@@ -22,7 +22,7 @@ class ReviewPayment extends Command
         $payment = Payment::findOrFail($this->argument('payment'));
         $this->table(['ID', 'Order', 'Nominal', 'Status'], [[$payment->id, $payment->order_id, $payment->gross_amount, $payment->status]]);
         $billing->review($payment, (bool) $this->option('approve'), (string) $this->option('note'));
-        $this->info('Pembayaran telah diverifikasi.');
+        $this->info($this->option('approve') ? 'Pembayaran disetujui dan tagihan ditandai lunas.' : 'Pembayaran ditolak. Penyewa diminta mengirim ulang bukti.');
 
         return self::SUCCESS;
     }

@@ -263,23 +263,20 @@ php artisan schedule:work
 php artisan queue:work --tries=3
 ```
 
-## 🔑 Akun demo
+## 🔑 Akun penyewa lokal
 
-Seeder menyediakan data uji berikut hanya untuk environment lokal atau staging.
+Seeder lokal hanya membuat satu akun penyewa dan satu tagihan aktif.
 
 | Peran | Email | Password |
 |---|---|---|
-| Penyewa | `budi@rumahijo.test` | `Penyewa#2026` |
-| Penyewa | `siti@rumahijo.test` | `Penyewa#2026` |
-| Penyewa | `dimas@rumahijo.test` | `Penyewa#2026` |
-| Pemilik | `pemilik@rumahijo.test` | `Pemilik#2026` |
+| Penyewa | `penyewa@rumahijo.local` | `RumahIjo#2026` |
 
 > [!NOTE]
-> Jangan gunakan akun, password, QRIS, atau data contoh ini di production.
+> Akun lokal memiliki tagihan Rp15.000: sewa Rp5.000, air Rp5.000, dan listrik Rp5.000. Jangan gunakan akun atau password ini di production.
 
 ## 💳 Operasional pembayaran manual
 
-Pembayaran QRIS belum memakai Midtrans, webhook, atau settlement otomatis. Nominal tagihan berasal dari server, sedangkan bukti pembayaran harus diperiksa oleh pengelola.
+Pembayaran QRIS belum memakai Midtrans, webhook, atau settlement otomatis. Nominal tagihan berasal dari server dan otomatis tertanam pada QRIS dinamis, sedangkan bukti pembayaran tetap harus diperiksa oleh pengelola.
 
 > [!WARNING]
 > Aset QRIS statis yang saat ini tersimpan di proyek mencantumkan merchant **99FOODS**. Ganti dan verifikasi aset tersebut dengan QRIS resmi RumahIjo sebelum pembayaran sungguhan dibuka.
