@@ -34,7 +34,7 @@ Aplikasi ini dibuat untuk:
 - 💬 mengarahkan pertanyaan kamar ke WhatsApp dengan pesan yang sudah disiapkan;
 - 🏠 memberi penyewa ringkasan kamar dan masa kontrak;
 - 💳 mengelola tagihan sewa, bukti QRIS, status verifikasi, dan kuitansi;
-- 🎫 menyediakan kanal pelaporan fasilitas, pembayaran, kebersihan, dan kebutuhan lain;
+- 🎫 menyediakan kanal pelaporan fasilitas, pembayaran, kebersihan, dan kebutuhan kost kost;
 - 📅 membantu penyewa menyimpan agenda pribadi;
 - 🔐 menjaga biodata, KTP, foto profil, dan lampiran tetap privat sesuai hak akses.
 
