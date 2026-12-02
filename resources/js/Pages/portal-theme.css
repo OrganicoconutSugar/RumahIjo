@@ -1,5 +1,7 @@
 /* Tombol tema di toolbar dan penyempurnaan mode gelap (hijau tua, bukan hitam). */
-.portal{transition:background-color .25s ease,color .25s ease}
+.portal{transition:background-color .25s ease,color .25s ease;caret-color:var(--accent);accent-color:var(--accent)}
+.portal ::selection{background:#cfe2ca;color:#173322}
+.portal[data-theme=dark] ::selection{background:#41704c;color:#f2f8f1}
 .theme-toggle{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 13px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);font:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:background-color .2s ease,transform .2s ease}
 .theme-toggle:hover{background:var(--surface-soft)}
 .theme-toggle:active{transform:scale(.96)}
@@ -16,7 +18,8 @@
 .portal[data-theme=dark] .brand-mark{background:var(--surface-soft)}
 .portal[data-theme=dark] .brand-accent{color:#9dc49a}
 .portal[data-theme=dark] .avatar,.portal[data-theme=dark] .account .avatar,.portal[data-theme=dark] .sidebar-user .avatar,.portal[data-theme=dark] .avatar-editor .avatar-large{background:#3d5c43;color:#e4efe2}
-.portal[data-theme=dark] aside .logout{background:var(--surface-soft);color:var(--accent)}
+.portal[data-theme=dark] aside .logout{background:var(--page);border-color:var(--border);color:var(--text)}
+.portal[data-theme=dark] aside .logout:hover{background:#482d25;border-color:#77473a;color:#f3c1b0}
 .portal[data-theme=dark] aside .nav-item:hover{background:var(--surface-soft);color:var(--text)}
 .portal[data-theme=dark] .menu-toggle{background:var(--surface);color:var(--accent)}
 .portal[data-theme=dark] .header-crumb,.portal[data-theme=dark] .section-date,.portal[data-theme=dark] .muted-note,.portal[data-theme=dark] .calendar-private-note{color:var(--muted)}
@@ -50,3 +53,7 @@
 .portal[data-theme=dark] .payment-progress li.active{color:var(--accent)}
 .portal[data-theme=dark] .payment-progress li>span{border-color:var(--border)}
 .portal[data-theme=dark] .payment-progress li.active>span{background:var(--accent-soft);border-color:#4d7a56;color:#fff}
+.portal[data-theme=dark] .tenant-room-gallery-meta{background:var(--accent-soft);color:#dcefd8}
+.portal[data-theme=dark] .tenant-room-lightbox::backdrop{background:#09150de0}
+.portal[data-theme=dark] .list-head,.portal[data-theme=dark] .profile-reminder p,.portal[data-theme=dark] .overview-top p,.portal[data-theme=dark] .overview-duration p,.portal[data-theme=dark] .overview-duration div span,.portal[data-theme=dark] .overview-tickets p,.portal[data-theme=dark] .dashboard-announcements .announcement p{color:var(--muted)}
+.portal[data-theme=dark] .panel p,.portal[data-theme=dark] .notice,.portal[data-theme=dark] .announcement p{letter-spacing:.005em;line-height:1.65}

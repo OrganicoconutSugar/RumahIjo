@@ -84,6 +84,18 @@ class DatabaseSeeder extends Seeder
         );
         $ownerId = (int) DB::table('users')->where('email', self::OWNER_EMAIL)->value('id');
 
+        DB::table('announcements')->updateOrInsert(
+            ['title' => 'Jadwal pembersihan tandon air bulanan'],
+            [
+                'author_id' => $ownerId,
+                'body' => 'Pembersihan rutin tandon air PDAM dilakukan setiap hari Minggu pekan pertama pukul 09.00–11.00 WIB. Mohon menampung air secukupnya sebelumnya.',
+                'published_at' => now()->subDays(2),
+                'expires_at' => null,
+                'created_at' => now()->subDays(2),
+                'updated_at' => now()->subDays(2),
+            ]
+        );
+
         DB::table('users')->updateOrInsert(
             ['email' => self::SECOND_TENANT_EMAIL],
             [

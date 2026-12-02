@@ -40,7 +40,7 @@ export default function BatchPayment({invoices, totalAmount, qris, simulation}) 
     return <Layout user={portal.user} page="pembayaran">
         <Head title="Pembayaran Gabungan | RumahIjo"/>
         <div className="payments-page">
-            <Link className="payment-back" href="/penyewa/pembayaran">← Ubah pilihan tagihan</Link>
+            <Link className="payment-back" href="/penyewa/pembayaran">Ubah pilihan tagihan</Link>
             <div className="payment-detail-grid">
                 <section className="invoice-sheet">
                     <div className="invoice-sheet-heading">
@@ -109,8 +109,8 @@ export default function BatchPayment({invoices, totalAmount, qris, simulation}) 
                                 <span className="pay-muted">Nama penerima QRIS</span>
                                 <strong>{qris.merchant}</strong>
                                 {qris.payload
-                                    ? <button type="button" className="pay-download" onClick={downloadQr}>Unduh QR code ↗</button>
-                                    : <a className="pay-download" href={qris.image} download>Unduh QR code ↗</a>}
+                                    ? <button type="button" className="pay-download" onClick={downloadQr}>Unduh QR code</button>
+                                    : <a className="pay-download" href={qris.image} download>Unduh QR code</a>}
                             </div>
                         </div>
                     </section>
@@ -134,7 +134,7 @@ export default function BatchPayment({invoices, totalAmount, qris, simulation}) 
                         </label>
                         {Object.entries(form.errors).map(([key, value]) => <p key={key} className="error" role="alert">{value}</p>)}
                         <button className="pay-button proof-submit" disabled={form.processing}>
-                            {form.processing ? 'Mengirim bukti…' : `Kirim bukti (${money(totalAmount)})`} <span>↗</span>
+                            {form.processing ? 'Mengirim bukti…' : `Kirim bukti (${money(totalAmount)})`}
                         </button>
                     </form>
                 </div>

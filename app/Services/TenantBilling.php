@@ -11,9 +11,9 @@ use Illuminate\Validation\ValidationException;
 
 class TenantBilling
 {
-    public function review(Payment $payment, bool $approve, string $note = ''): Payment
+    public function review(Payment $payment, bool $approve, string $note = '', ?int $actorId = null): Payment
     {
-        return DB::transaction(function () use ($payment, $approve, $note) {
+        return DB::transaction(function () use ($payment, $approve, $note, $actorId) {
             $item = Payment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
             $invoiceIds = $item->coveredInvoiceIds();
             $invoices = Invoice::whereIn('id', $invoiceIds)->orderBy('id')->lockForUpdate()->get();
@@ -41,7 +41,7 @@ class TenantBilling
                 ])->save();
             }
 
-            PortalActivity::audit(null, $approve ? 'payment.approved' : 'payment.rejected', 'payment', $item->id, ['status', 'reviewed_at', 'review_note']);
+            PortalActivity::audit($actorId, $approve ? 'payment.approved' : 'payment.rejected', 'payment', $item->id, ['status', 'reviewed_at', 'review_note']);
 
             $primary = $invoices->first();
             $isBatch = $invoices->count() > 1;

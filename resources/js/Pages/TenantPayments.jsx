@@ -42,7 +42,6 @@ function InvoiceRow({invoice, selectable, checked, onToggle}) {
         <span className="invoice-row-date">{dateLabel(invoice.due_date)}</span>
         <strong className="invoice-row-amount">{money(invoice.amount)}</strong>
         <PaymentStatus status={invoice.status}/>
-        <span className="invoice-row-arrow" aria-hidden="true">↗</span>
     </>;
 
     if (!selectable) {
@@ -185,12 +184,12 @@ export default function TenantPayments({invoices}) {
                 <div className="finance-focus-bottom">
                     {canBatch ? <>
                         {overdue.length > 0 && currentUnpaid.length > 0
-                            ? <Link href={overdueHref} className="finance-secondary-link">Bayar tunggakan saja ({money(overdueTotal)}) <span aria-hidden="true">↗</span></Link>
+                            ? <Link href={overdueHref} className="finance-secondary-link">Bayar tunggakan saja ({money(overdueTotal)})</Link>
                             : <span className="pay-muted">1 kali scan QRIS untuk semua tagihan</span>}
-                        <Link href={allPayableHref} className="pay-button">Bayar semua sekaligus <span aria-hidden="true">↗</span></Link>
+                        <Link href={allPayableHref} className="pay-button">Bayar semua sekaligus</Link>
                     </> : next ? <>
                         <span className="pay-muted">Jatuh tempo {dateLabel(next.due_date)}</span>
-                        <Link href={`/penyewa/pembayaran/${next.id}`} className="pay-button">{next.status === 'pending' ? 'Lihat status' : 'Lihat & bayar'} <span aria-hidden="true">↗</span></Link>
+                        <Link href={`/penyewa/pembayaran/${next.id}`} className="pay-button">{next.status === 'pending' ? 'Lihat status' : 'Lihat & bayar'}</Link>
                     </> : <span className="pay-muted">Semua tagihan sudah terbayar.</span>}
                 </div>
             </section>
@@ -267,15 +266,15 @@ export default function TenantPayments({invoices}) {
                     </span>
                     {selectedInvoices.length > 0
                         ? <Link href={selectedCheckoutHref} className="pay-button batch-pay-button">
-                            {selectedInvoices.length === 1 ? 'Bayar 1 tagihan' : `Bayar ${selectedInvoices.length} tagihan`} <span aria-hidden="true">↗</span>
+                            {selectedInvoices.length === 1 ? 'Bayar 1 tagihan' : `Bayar ${selectedInvoices.length} tagihan`}
                         </Link>
-                        : <button type="button" className="pay-button batch-pay-button" disabled>Bayar pilihan <span aria-hidden="true">↗</span></button>}
+                        : <button type="button" className="pay-button batch-pay-button" disabled>Bayar pilihan</button>}
                 </div>
             </div>}
 
             <div className={`invoice-table-head ${canBatch ? 'has-select' : ''}`}>
                 {canBatch && <span className="invoice-head-check" aria-hidden="true"/>}
-                <span>TAGIHAN</span><span>JATUH TEMPO</span><span>NOMINAL</span><span>STATUS</span><span/>
+                <span>TAGIHAN</span><span>JATUH TEMPO</span><span>NOMINAL</span><span>STATUS</span>
             </div>
             {list.map(invoice => <InvoiceRow
                 invoice={invoice}

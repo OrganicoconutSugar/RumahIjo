@@ -3,14 +3,214 @@
   --landing-max: 1700px;
   --forest-950: #173322;
   --forest-800: #294f35;
-  --forest-600: #4f7757;
+  --forest-600: #446c4b;
   --sage-300: #b7cdb0;
   --sage-100: #e8f0e4;
   --paper: #f7f9f4;
+
+  /* Semantic botanical palette roles (WCAG AA >= 4.5:1 body, >= 5:1 accent) */
+  --ri-canvas: #f7f9f4;
+  --ri-surface: #ffffff;
+  --ri-surface-soft: #f3f7f1;
+  --ri-surface-field: #f9fbf8;
+  --ri-surface-sage: #e6eee1;
+  --ri-surface-sage-mid: #d9e7d5;
+  --ri-surface-sage-strong: #d4e3ce;
+  --ri-ink: #1d3827;
+  --ri-ink-secondary: #3d5846;
+  --ri-ink-muted: #47634f;
+  --ri-ink-on-sage: #324e3b;
+  --ri-ink-taken: #506154;
+  --ri-accent-display: #446c4b;
+  --ri-action: #2d5839;
+  --ri-action-hover: #1e4028;
+  --ri-border: #dce6d9;
+  --ri-border-strong: #b6cbb1;
+  --ri-focus: #355e40;
 }
 
 body {
-  background: var(--paper);
+  background: var(--ri-canvas);
+  color: var(--ri-ink);
+  caret-color: var(--ri-action);
+  accent-color: var(--ri-action);
+}
+
+::selection {
+  background: #cfe2ca;
+  color: var(--forest-950);
+}
+
+/* Semantic color role mappings across Landing surfaces */
+.brand > span:last-child,
+.hero-copy h1 span,
+.section h2 span,
+.typing-heading .typing-text > span,
+.reveal-heading .reveal-line:nth-child(2) > span,
+.contact-heading .contact-words > span:nth-of-type(4),
+.visual-heading h2 i,
+.room-dialog-header h2 > span {
+  color: var(--ri-accent-display);
+}
+
+.nav-links a {
+  color: var(--ri-ink-secondary);
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+  color: var(--ri-ink);
+}
+
+.auth .sign,
+.primary,
+.filters button.selected {
+  background: var(--ri-action);
+  border-color: var(--ri-action);
+  color: #ffffff;
+}
+
+.auth .sign:hover,
+.primary:hover {
+  background: var(--ri-action-hover);
+}
+
+.eyebrow,
+.section-label,
+.mini-heading,
+.hero-copy > p,
+.section-top > p,
+.menu-intro > p,
+.room-description,
+.furniture-description,
+.plan p,
+.availability-head p,
+.contact-copy > p,
+.dialog-description,
+.dialog-utilities p {
+  color: var(--ri-ink-secondary);
+}
+
+.hero-bottom small,
+.hero-index em,
+.property-title span,
+.price,
+.plan-num,
+.room-stats span,
+.room-toolbar > span,
+.room small,
+.room-hint,
+.contact-details span,
+.contact-item .contact-item-label,
+.contact-form > small,
+.room-hover-meta small,
+.dialog-price > span,
+.request-note > span,
+.dialog-contact-note {
+  color: var(--ri-ink-muted);
+}
+
+.contact-form input::placeholder,
+.contact-form textarea::placeholder,
+.request-note textarea::placeholder {
+  color: var(--ri-ink-muted);
+  opacity: 1;
+}
+
+.visual-top,
+.visual-bottom,
+.visual-label,
+.visual-number small,
+.tags span,
+.plan:nth-child(2) .plan-num,
+.plan:nth-child(2) p,
+.plan:nth-child(2) .plan-bottom,
+.menu-intro .section-label,
+.menu-intro > p,
+.location-head .section-label,
+.location-head p,
+.footer-bottom,
+.footer-top p,
+.map-note,
+.gallery-navigation small {
+  color: var(--ri-ink-on-sage);
+}
+
+.plan:nth-child(2) .plan-bottom {
+  border-color: var(--ri-border-strong);
+}
+
+.plan:nth-child(3) .plan-num,
+.plan:nth-child(3) p,
+.plan:nth-child(3) .plan-bottom {
+  color: #d2e4ce;
+}
+
+.filters button {
+  color: var(--ri-ink-secondary);
+  border-color: var(--ri-border-strong);
+}
+
+.filters button:hover:not(.selected) {
+  background: var(--ri-surface-soft);
+  color: var(--ri-ink);
+}
+
+.price strong,
+.plan-bottom,
+.room {
+  color: var(--ri-action);
+}
+
+.room.taken {
+  background: #f1f4f0;
+  color: var(--ri-ink-taken);
+  border-color: #e3e8e2;
+}
+
+.room.taken small {
+  color: var(--ri-ink-taken);
+}
+
+.room-hover-badge.is-taken {
+  background: #edf1ec;
+  color: var(--ri-ink-taken);
+}
+
+.feature-list span {
+  color: var(--ri-ink-secondary);
+  border-color: var(--ri-border);
+}
+
+.contact-form label,
+.room-dialog h3,
+.furniture-requests legend,
+.request-note {
+  color: var(--ri-ink);
+}
+
+.contact-form input,
+.contact-form textarea,
+.request-note textarea {
+  background: var(--ri-surface-field);
+  border-color: var(--ri-border);
+  color: var(--ri-ink);
+}
+
+.contact-form input:focus,
+.contact-form textarea:focus,
+.request-note textarea:focus {
+  border-color: var(--ri-action);
+  background: var(--ri-surface);
+}
+
+.small-dot,
+.empty {
+  background: #447a4d;
+}
+
+.occupied {
+  background: #8c9a8e;
 }
 
 .nav-wrap {
@@ -371,14 +571,14 @@ body {
   font-size: 13px;
   font-weight: 700;
   letter-spacing: -.03em;
-  color: #203b2b;
+  color: var(--ri-ink);
 }
 
 .room-hover-meta small {
   display: block;
   margin-top: 2px;
   font-size: 10px;
-  color: #7c8d80;
+  color: var(--ri-ink-muted);
 }
 
 .room-hover-badge {
@@ -398,12 +598,12 @@ body {
 
 .room-hover-badge.is-empty {
   background: #e6f1e3;
-  color: #2c5838;
+  color: var(--ri-action);
 }
 
 .room-hover-badge.is-taken {
-  background: #f1f3f0;
-  color: #78847a;
+  background: #edf1ec;
+  color: var(--ri-ink-taken);
 }
 
 .contact-section {
@@ -459,13 +659,13 @@ body {
   font-size: 9px;
   font-weight: 700;
   letter-spacing: .12em;
-  color: #829486;
+  color: var(--ri-ink-muted);
 }
 
 .contact-item strong {
   font-size: 13px;
   font-weight: 700;
-  color: #203b2b;
+  color: var(--ri-ink);
   overflow-wrap: anywhere;
 }
 
@@ -623,6 +823,232 @@ footer {
 
   .room {
     min-height: 112px;
+  }
+}
+
+/* Role-based typography system: Bricolage Grotesque (Display) + Figtree (UI & Body) */
+body {
+  font-family: var(--font-body);
+}
+
+.brand,
+.hero-copy h1,
+.visual-heading h2,
+.section h2,
+.property-title h3,
+.plan h3,
+.availability h2,
+.room-stats strong,
+.room span,
+.form-title h3,
+.location-head h2,
+.room-dialog-header h2,
+.marquee span {
+  font-family: var(--font-display);
+}
+
+.brand {
+  letter-spacing: -.03em;
+}
+
+.hero-copy h1 {
+  letter-spacing: -.035em;
+  line-height: 1.06;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.visual-heading h2,
+.section h2,
+.availability h2,
+.location-head h2,
+.room-dialog-header h2 {
+  letter-spacing: -.03em;
+  line-height: 1.12;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.property-title h3 {
+  font-size: 22px;
+  letter-spacing: -.025em;
+  line-height: 1.2;
+}
+
+.plan h3 {
+  font-size: 26px;
+  letter-spacing: -.03em;
+  line-height: 1.15;
+}
+
+.form-title h3 {
+  font-size: 24px;
+  letter-spacing: -.03em;
+}
+
+.marquee span {
+  letter-spacing: -.035em;
+}
+
+/* Body & prose readability */
+.hero-copy > p {
+  font-size: 16px;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+.section-top > p,
+.menu-intro > p,
+.contact-copy > p {
+  font-size: 15px;
+  line-height: 1.65;
+  max-width: 48ch;
+  text-wrap: pretty;
+}
+
+.room-description {
+  font-size: 13.5px;
+  line-height: 1.65;
+  max-width: 44ch;
+  text-wrap: pretty;
+}
+
+.plan p,
+.availability-head p,
+.location-head p,
+.dialog-description {
+  font-size: 14px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.hero-bottom strong {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.hero-bottom small,
+.hero-index em,
+.visual-number small,
+.contact-form > small,
+.dialog-contact-note,
+.footer-bottom {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.room-hint {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Functional UI labels, chips, controls & metadata (>= 11px–12px floor) */
+.eyebrow,
+.section-label,
+.mini-heading,
+.room-toolbar > span {
+  font-size: 12px;
+  letter-spacing: .08em;
+}
+
+.visual-top,
+.visual-label,
+.property-title span,
+.contact-item .contact-item-label {
+  font-size: 11px;
+  letter-spacing: .08em;
+}
+
+.visual-bottom {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .01em;
+}
+
+.tags span,
+.feature-list span,
+.card-type,
+.plan-num,
+.room-stats span,
+.room small,
+.room-hover-count,
+.room-hover-meta small,
+.room-hover-badge {
+  font-size: 12px;
+}
+
+.filters button,
+.primary,
+.auth .sign,
+.footer-map,
+.contact-form label {
+  font-size: 13px;
+}
+
+.contact-item strong {
+  font-size: 14px;
+}
+
+.contact-form input,
+.contact-form textarea,
+.request-note textarea {
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+/* Financial & numeric hierarchy with tabular alignment */
+.price {
+  font-size: 12px;
+}
+
+.price strong,
+.plan-bottom {
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.room-stats strong,
+.room span,
+.hero-index,
+.visual-number,
+.plan-num,
+.dialog-price strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.room-stats strong {
+  letter-spacing: -.03em;
+}
+
+.dialog-price > span,
+.dialog-utilities p,
+.gallery-navigation small,
+.gallery-placeholder > span {
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.dialog-price strong {
+  font-family: var(--font-display);
+  font-size: 23px;
+  letter-spacing: -.025em;
+}
+
+@media (max-width: 600px) {
+  .hero-copy h1 {
+    font-size: clamp(2.5rem, 11vw, 3.6rem);
+  }
+
+  .section h2,
+  .availability h2 {
+    font-size: clamp(1.9rem, 8.5vw, 2.5rem);
+  }
+
+  .contact-form input,
+  .contact-form textarea,
+  .request-note textarea {
+    font-size: 16px;
   }
 }
 

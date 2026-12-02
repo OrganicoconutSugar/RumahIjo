@@ -1,8 +1,14 @@
 <?php
 
 use App\Http\Controllers\CalendarEventController;
+use App\Http\Controllers\Owner\OwnerBillingController;
+use App\Http\Controllers\Owner\OwnerPortalController;
+use App\Http\Controllers\Owner\OwnerRoomController;
+use App\Http\Controllers\Owner\OwnerTenantController;
+use App\Http\Controllers\Owner\OwnerTicketController;
 use App\Http\Controllers\TenantPaymentController;
 use App\Http\Controllers\TenantPortalController;
+use App\Http\Middleware\EnsureOwner;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\EnsureTenant;
 use App\Services\RoomInventory;
@@ -43,11 +49,45 @@ Route::post('/logout', function (Request $request) {
 
     return redirect('/');
 })->middleware('auth');
-Route::get('/pemilik/dashboard', function (Request $request) {
-    abort_unless($request->user()->role === 'owner' && $request->user()->is_active, 403);
+Route::middleware(['auth', EnsureOwner::class, EnsurePasswordChanged::class])->prefix('pemilik')->group(function () {
+    Route::get('/dashboard', [OwnerPortalController::class, 'dashboard']);
+    Route::get('/kamar', [OwnerRoomController::class, 'index']);
+    Route::patch('/kamar/{room}', [OwnerRoomController::class, 'updateRoom'])->whereNumber('room');
+    Route::patch('/tipe-kamar/{roomType}', [OwnerRoomController::class, 'updateType'])->whereNumber('roomType');
 
-    return response('Portal pemilik tersedia pada fase 3.', 200);
-})->middleware('auth');
+    Route::get('/penyewa', [OwnerTenantController::class, 'index']);
+    Route::post('/penyewa', [OwnerTenantController::class, 'store']);
+    Route::get('/penyewa/{user}', [OwnerTenantController::class, 'show'])->whereNumber('user');
+    Route::put('/penyewa/{user}/biodata', [OwnerTenantController::class, 'updateProfile'])->whereNumber('user');
+    Route::post('/penyewa/{user}/ktp', [OwnerTenantController::class, 'uploadKtp'])->whereNumber('user')->middleware('throttle:10,1');
+    Route::post('/penyewa/{user}/kontrak', [OwnerTenantController::class, 'storeTenancy'])->whereNumber('user');
+    Route::patch('/kontrak/{tenancy}', [OwnerTenantController::class, 'updateTenancy'])->whereNumber('tenancy');
+    Route::post('/penyewa/{user}/reset-password', [OwnerTenantController::class, 'resetPassword'])->whereNumber('user')->middleware('throttle:10,1');
+    Route::patch('/penyewa/{user}/status', [OwnerTenantController::class, 'toggleActive'])->whereNumber('user');
+    Route::get('/berkas/ktp/{profile}', [OwnerTenantController::class, 'ktp'])->whereNumber('profile')->middleware('signed')->name('owner.ktp');
+    Route::get('/berkas/foto/{user}', [OwnerTenantController::class, 'avatar'])->whereNumber('user');
+
+    Route::get('/pembayaran', [OwnerBillingController::class, 'index']);
+    Route::post('/tagihan', [OwnerBillingController::class, 'storeInvoice']);
+    Route::patch('/tagihan/{invoice}', [OwnerBillingController::class, 'updateInvoice'])->whereNumber('invoice');
+    Route::post('/pembayaran/{payment}/verifikasi', [OwnerBillingController::class, 'review'])->whereNumber('payment');
+    Route::get('/berkas/pembayaran/{payment}', [OwnerBillingController::class, 'proof'])->whereNumber('payment')->middleware('signed')->name('owner.payment.proof');
+
+    Route::get('/tiket', [OwnerTicketController::class, 'index']);
+    Route::get('/tiket/{ticket}', [OwnerTicketController::class, 'show'])->whereNumber('ticket');
+    Route::post('/tiket/{ticket}/pesan', [OwnerTicketController::class, 'message'])->whereNumber('ticket')->middleware('throttle:30,1');
+    Route::patch('/tiket/{ticket}/status', [OwnerTicketController::class, 'updateStatus'])->whereNumber('ticket');
+    Route::get('/tiket/{ticket}/lampiran/{message}/{index}', [OwnerTicketController::class, 'attachment'])->whereNumber(['ticket', 'message', 'index'])->middleware('signed')->name('owner.ticket.attachment');
+
+    Route::get('/pengumuman', [OwnerPortalController::class, 'announcements']);
+    Route::post('/pengumuman', [OwnerPortalController::class, 'storeAnnouncement']);
+    Route::delete('/pengumuman/{announcement}', [OwnerPortalController::class, 'destroyAnnouncement'])->whereNumber('announcement');
+
+    Route::get('/audit', [OwnerPortalController::class, 'audit']);
+    Route::get('/pengaturan', [OwnerPortalController::class, 'settings']);
+    Route::patch('/pengaturan/tema', [OwnerPortalController::class, 'theme'])->middleware('throttle:60,1');
+    Route::put('/pengaturan/password', [OwnerPortalController::class, 'password']);
+});
 Route::middleware(['auth', EnsureTenant::class, EnsurePasswordChanged::class])->prefix('penyewa')->group(function () {
     Route::get('/berkas/ktp', [TenantPortalController::class, 'ktp'])->middleware('signed')->name('tenant.ktp');
     Route::post('/tiket', [TenantPortalController::class, 'createTicket']);
