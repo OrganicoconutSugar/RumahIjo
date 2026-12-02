@@ -26,7 +26,7 @@
 
 ## 🏡 Tentang RumahIjo
 
-RumahIjo adalah aplikasi web untuk membantu operasional kost RumahIjo sekaligus memberi pengalaman digital yang lebih rapi kepada calon penghuni dan penyewa aktif.
+RumahIjo adalah aplikasi web untuk membantu operasional kost RumahIjo sekaligus memberi pengalaman digital yang lebih rapi kepada calon penghuni dan penyewa aktif lengkap dengan fitur nya.
 
 Aplikasi ini dibuat untuk:
 
