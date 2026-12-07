@@ -4,9 +4,9 @@ import { buildRoomInquiry, describeAvailableRooms, getLandingRooms, getLandingAv
 
 test('landing categories show the owner’s furniture choices and the monthly prices stored in the database', () => {
   const rooms = getLandingRooms([
-    { name: 'Standar', price_monthly: 500000, facilities: '["Air PDAM", "Kasur"]' },
-    { name: 'Deluxe', price_monthly: 700000, facilities: '["Air PDAM"]' },
-    { name: 'Premium', price_monthly: 850000, facilities: '["AC"]' },
+    { name: 'Kosongan', price_monthly: 650000, facilities: '["Air PDAM", "Kasur"]' },
+    { name: 'Isian', price_monthly: 700000, facilities: '["Air PDAM"]' },
+    { name: 'Full', price_monthly: 750000, facilities: '["AC"]' },
   ]);
 
   assert.deepEqual(rooms.map(room => room.type), ['Kosongan', 'Isian', 'Full']);
@@ -16,11 +16,11 @@ test('landing categories show the owner’s furniture choices and the monthly pr
   assert.deepEqual(rooms[1].features, []);
   assert.deepEqual(rooms[2].features, ['Kasur', 'Kipas', 'Gantungan', 'Lemari']);
   assert.deepEqual(rooms.map(room => room.price), [
-    'Rp500.000 / bulan',
+    'Rp650.000 / bulan',
     'Rp700.000 / bulan',
-    'Rp850.000 / bulan',
+    'Rp750.000 / bulan',
   ]);
-  assert.deepEqual(getLandingRooms([{ name: 'Full', price_monthly: 800000 }])[0].features, rooms[2].features);
+  assert.deepEqual(getLandingRooms([{ name: 'Premium', price_monthly: 750000 }])[0].features, rooms[2].features);
 });
 
 test('custom room inquiries preserve selected furniture and notes without promising prices', () => {

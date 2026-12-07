@@ -69,20 +69,23 @@ export default function TenantDetail({tenant, profile, completion, tenancies, in
         start_date: today,
         end_date: nextMonth,
         due_day: 5,
-        monthly_price: availableRooms[0]?.price_monthly || 500000,
+        monthly_price: availableRooms[0]?.price_monthly || 650000,
         deposit_amount: 0,
         status: 'active',
     });
 
     const hasActiveContract = tenancies.some(t => t.status === 'active');
+    const fromRooms = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('from') === 'kamar';
 
-    return <OwnerLayout page="penyewa" title={tenant.name} subtitle={`Kelengkapan biodata ${completion}% · ${tenant.email}`}>
+    return <OwnerLayout page={fromRooms ? 'kamar' : 'penyewa'} title={tenant.name} subtitle={`Kelengkapan biodata ${completion}% · ${tenant.email}`}>
         <Head title={`${tenant.name} | Portal Pemilik`}/>
 
-        <Link className="text-link" href="/pemilik/penyewa">Kembali ke daftar penyewa</Link>
+        <Link className="text-link" href={fromRooms ? '/pemilik/kamar' : '/pemilik/penyewa'}>
+            {fromRooms ? 'Kembali ke Kamar & Harga' : 'Kembali ke daftar penyewa'}
+        </Link>
 
         <div className="owner-grid-2" style={{marginTop: 14}}>
-            <form className="panel" onSubmit={e => {
+            <form id="biodata-penyewa" className="panel" onSubmit={e => {
                 e.preventDefault();
                 bioForm.put(`/pemilik/penyewa/${tenant.id}/biodata`, {preserveScroll: true, onSuccess: () => bioForm.setData('nik', '')});
             }}>
@@ -148,7 +151,7 @@ export default function TenantDetail({tenant, profile, completion, tenancies, in
                     <h2>Salinan KTP penyewa</h2>
                     {profile?.ktp_url ? <>
                         <p>Dokumen disimpan secara privat dan diakses lewat tautan bertanda tangan 10 menit.</p>
-                        {profile.ktp_is_image && <img className="biodata-ktp-image" src={profile.ktp_url} alt="Pratinjau KTP penyewa"/>}
+                        {profile.ktp_is_image && <img className="biodata-ktp-image" src={profile.ktp_url} alt="Pratinjau KTP penyewa" loading="lazy" decoding="async"/>}
                         <a className="text-link" href={profile.ktp_url} target="_blank" rel="noopener noreferrer">
                             {profile.ktp_is_image ? 'Buka gambar KTP ukuran penuh' : 'Lihat PDF KTP'}
                         </a>

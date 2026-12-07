@@ -85,6 +85,18 @@ class InitializeProduction extends Command
     /** @return array<string, int> */
     private function initializeRoomTypes(): array
     {
+        $legacyMap = [
+            'Standar' => 'Kosongan',
+            'Deluxe' => 'Isian',
+            'Premium' => 'Full',
+        ];
+
+        foreach ($legacyMap as $oldName => $newName) {
+            if (DB::table('room_types')->where('name', $oldName)->exists() && ! DB::table('room_types')->where('name', $newName)->exists()) {
+                DB::table('room_types')->where('name', $oldName)->update(['name' => $newName, 'updated_at' => now()]);
+            }
+        }
+
         foreach (RoomInventory::roomTypes() as $type) {
             DB::table('room_types')->updateOrInsert(
                 ['name' => $type['name']],
@@ -106,7 +118,7 @@ class InitializeProduction extends Command
     {
         foreach (RoomInventory::initialRooms() as $room) {
             $number = (int) $room['number'];
-            $type = $number === 102 ? 'Deluxe' : ($number > 108 ? 'Premium' : 'Standar');
+            $type = $number === 102 ? 'Isian' : ($number > 108 ? 'Full' : 'Kosongan');
             $existing = DB::table('rooms')->where('number', $room['number'])->exists();
             $values = [
                 'room_type_id' => $typeIds[$type],

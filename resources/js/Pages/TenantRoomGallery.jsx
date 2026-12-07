@@ -9,6 +9,8 @@ export default function TenantRoomGallery({ roomNumber, category, floor, photos 
   const [failedSrcs, setFailedSrcs] = useState([]);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const dialogRef = useRef(null);
+  const swipeRef = useRef(null);
+  const swipedAtRef = useRef(0);
 
   const visiblePhotos = photos
     .map((photo, index) => ({
@@ -53,6 +55,27 @@ export default function TenantRoomGallery({ roomNumber, category, floor, photos 
     }
   }
 
+  function handleSwipeStart(event) {
+    if (visiblePhotos.length < 2 || event.pointerType === 'mouse' || event.isPrimary === false) return;
+    swipeRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  }
+
+  function handleSwipeEnd(event) {
+    const start = swipeRef.current;
+    if (!start || start.id !== event.pointerId) return;
+    swipeRef.current = null;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+      swipedAtRef.current = Date.now();
+      stepPhoto(dx < 0 ? 1 : -1);
+    }
+  }
+
+  function handleSwipeCancel() {
+    swipeRef.current = null;
+  }
+
   return (
     <section
       className="panel tenant-room-gallery"
@@ -74,17 +97,22 @@ export default function TenantRoomGallery({ roomNumber, category, floor, photos 
 
       <div className="tenant-room-gallery-layout">
         <div className="tenant-room-stage-wrap">
-          <div className="tenant-room-stage">
+          <div className="tenant-room-stage" onPointerDown={handleSwipeStart} onPointerUp={handleSwipeEnd} onPointerCancel={handleSwipeCancel}>
             <button
               type="button"
               className="tenant-room-stage-trigger"
-              onClick={() => setLightboxOpen(true)}
+              onClick={() => {
+                if (Date.now() - swipedAtRef.current < 350) return;
+                setLightboxOpen(true);
+              }}
               aria-label={`Perbesar foto Kamar ${roomNumber}: ${activePhoto.caption}`}
             >
               <img
                 src={activePhoto.src}
                 alt={`Kamar ${roomNumber} — ${activePhoto.caption}`}
                 style={{ objectPosition: activePhoto.position || '50% 50%' }}
+                width="900"
+                height="1200"
                 decoding="async"
                 onError={() => setFailedSrcs(list => [...list, activePhoto.src])}
               />
@@ -143,6 +171,8 @@ export default function TenantRoomGallery({ roomNumber, category, floor, photos 
                     src={photo.src}
                     alt=""
                     style={{ objectPosition: photo.position || '50% 50%' }}
+                    width="900"
+                    height="1200"
                     loading="lazy"
                     decoding="async"
                     onError={() => setFailedSrcs(list => [...list, photo.src])}
@@ -187,6 +217,8 @@ export default function TenantRoomGallery({ roomNumber, category, floor, photos 
             <img
               src={activePhoto.src}
               alt={`Kamar ${roomNumber} — ${activePhoto.caption}`}
+              width="900"
+              height="1200"
               decoding="async"
             />
           </div>

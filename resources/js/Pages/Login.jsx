@@ -20,7 +20,7 @@ export default function Login() {
           <p className="signin-eyebrow"><span/> PORTAL PENYEWA</p>
           <h2>Tempat pulang,<br/><span>di setiap cerita.</span></h2>
           <p className="welcome-description">Semua yang kamu butuhkan untuk tinggal dengan nyaman, ada di sini.</p>
-          <div className="welcome-art"><img className="signin-logo-image" src="/icons/3d/rumahijo-portal-logo.png" alt="Logo RumahIjo" width="1254" height="1254"/></div>
+          <div className="welcome-art"><img className="signin-logo-image" src="/icons/3d/rumahijo-portal-logo.png" alt="Logo RumahIjo" width="560" height="560" decoding="async"/></div>
         </div>
       </section>
       <section className="signin-content">

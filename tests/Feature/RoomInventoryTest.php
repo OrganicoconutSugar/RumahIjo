@@ -62,8 +62,8 @@ class RoomInventoryTest extends TestCase
         $this->artisan('rooms:sync-inventory', ['--initialize-statuses' => true])->assertSuccessful();
 
         $this->assertSame(['101', '102', '103', '104', '105', '106', '107', '108', '109', '110'], DB::table('rooms')->where('is_active', true)->orderBy('number')->pluck('number')->all());
-        $this->assertSame(['101', '102', '103', '104', '106', '107', '108', '110'], DB::table('rooms')->where('is_active', true)->where('status', 'occupied')->orderBy('number')->pluck('number')->all());
-        $this->assertSame(['105', '109'], DB::table('rooms')->where('is_active', true)->where('status', 'available')->orderBy('number')->pluck('number')->all());
+        $this->assertSame(['101', '102', '103', '104', '105', '106', '107', '110'], DB::table('rooms')->where('is_active', true)->where('status', 'occupied')->orderBy('number')->pluck('number')->all());
+        $this->assertSame(['108', '109'], DB::table('rooms')->where('is_active', true)->where('status', 'available')->orderBy('number')->pluck('number')->all());
         $this->assertDatabaseCount('rooms', 12);
         $this->assertDatabaseHas('rooms', ['id' => $historicalRoom, 'is_active' => false]);
         $this->assertDatabaseHas('tenancies', ['id' => $tenancy, 'room_id' => $historicalRoom]);

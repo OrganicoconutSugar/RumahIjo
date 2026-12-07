@@ -15,7 +15,7 @@ export default function Tenants({tenants, availableRooms}) {
         start_date: today,
         end_date: nextMonth,
         due_day: 5,
-        monthly_price: availableRooms[0]?.price_monthly || 500000,
+        monthly_price: availableRooms[0]?.price_monthly || 650000,
         deposit_amount: 0,
     });
 
@@ -72,7 +72,7 @@ export default function Tenants({tenants, availableRooms}) {
                                 <td>
                                     <div className="owner-user-cell">
                                         <span className="avatar">
-                                            {tenant.avatar_url ? <img src={tenant.avatar_url} alt=""/> : tenant.name.charAt(0)}
+                                            {tenant.avatar_url ? <img src={tenant.avatar_url} alt="" loading="lazy" decoding="async"/> : tenant.name.charAt(0)}
                                         </span>
                                         <div>
                                             <strong>{tenant.name}</strong>

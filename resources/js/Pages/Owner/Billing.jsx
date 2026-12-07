@@ -81,7 +81,7 @@ function PendingVerificationCard({payment}) {
             <span className="eyebrow-label">BUKTI TRANSFER</span>
             {payment.proof_url ? <>
                 {payment.proof_is_image
-                    ? <img className="owner-proof-image" src={payment.proof_url} alt={`Bukti pembayaran #${payment.id}`}/>
+                    ? <img className="owner-proof-image" src={payment.proof_url} alt={`Bukti pembayaran #${payment.id}`} loading="lazy" decoding="async"/>
                     : <p className="owner-inline-note">Berkas bukti berupa dokumen PDF.</p>}
                 <a className="text-link" href={payment.proof_url} target="_blank" rel="noopener noreferrer">
                     {payment.proof_is_image ? 'Buka gambar penuh' : 'Buka PDF bukti'}

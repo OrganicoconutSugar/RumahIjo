@@ -1,4 +1,7 @@
 const roomCategories = {
+  Kosongan: { name: 'Kosongan', features: [], description: 'Ruang kosong yang siap kamu tata sesuai kebutuhan.' },
+  Isian: { name: 'Isian', features: [], description: 'Isi kamar bisa disesuaikan dengan permintaanmu.' },
+  Full: { name: 'Full', features: ['Kasur', 'Kipas', 'Gantungan', 'Lemari'], description: 'Perlengkapan utama sudah tersedia agar kamu bisa langsung menempati kamar.' },
   Standar: { name: 'Kosongan', features: [], description: 'Ruang kosong yang siap kamu tata sesuai kebutuhan.' },
   Deluxe: { name: 'Isian', features: [], description: 'Isi kamar bisa disesuaikan dengan permintaanmu.' },
   Premium: { name: 'Full', features: ['Kasur', 'Kipas', 'Gantungan', 'Lemari'], description: 'Perlengkapan utama sudah tersedia agar kamu bisa langsung menempati kamar.' },

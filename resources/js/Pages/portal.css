@@ -126,13 +126,13 @@
 @media(max-width:560px){.portal .tenant-room-stage{aspect-ratio:4/3}.portal .tenant-room-thumbs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.portal .tenant-room-stage-bar{flex-direction:column;align-items:flex-start}.tenant-room-lightbox-foot{flex-direction:column;align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){.portal .tenant-room-stage-trigger img,.portal .tenant-room-zoom-btn,.portal .tenant-room-thumb,.portal .tenant-room-nav button{transition:none!important}.portal .tenant-room-stage:hover .tenant-room-stage-trigger img,.portal .tenant-room-zoom-btn:hover,.portal .tenant-room-thumb:hover{transform:none!important}}
 
-/* Sistem tipografi portal: Bricolage Grotesque (display) + Figtree (UI/data) + minimum 11–12px floor. */
-.portal .portal-brand,.portal .portal-header h1,.portal .section-intro h2,.portal .panel h2,.portal .room-hero h2,.portal .room-number,.portal .overview-top h3,.portal .overview-duration strong,.portal .invoice-amount{font-family:var(--font-display,system-ui,sans-serif)}
-.portal .portal-brand{letter-spacing:-.03em}
-.portal .portal-header h1,.portal .section-intro h2,.portal .panel h2,.portal .room-hero h2{letter-spacing:-.025em;text-wrap:balance}
+/* Sistem tipografi portal: Poppins ExtraBold (judul & angka kunci) + Poppins 400–700 (UI & isi). */
+.portal .portal-brand,.portal .portal-header h1,.portal .section-intro h2,.portal .panel h2,.portal .room-hero h2,.portal .room-number,.portal .overview-top h3,.portal .overview-duration strong,.portal .invoice-amount{font-family:var(--font-display,system-ui,sans-serif);font-weight:800}
+.portal .portal-brand{letter-spacing:-.035em}
+.portal .portal-header h1,.portal .section-intro h2,.portal .panel h2,.portal .room-hero h2{letter-spacing:-.03em;text-wrap:balance}
 .portal .room-number{letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .portal .overview-top h3,.portal .overview-duration strong,.portal .invoice-amount,.portal .details strong,.portal .dashboard-bill-breakdown dd{font-variant-numeric:tabular-nums}
-.portal .overview-grid .overview-top h3{font-size:23px;overflow-wrap:normal;word-break:keep-all}
+.portal .overview-grid .overview-top h3{font-size:22px;letter-spacing:-.03em;overflow-wrap:normal;word-break:keep-all}
 .portal .panel>p,.portal .announcement p,.portal .notice{max-width:65ch;text-wrap:pretty;line-height:1.62}
 .portal aside .nav-group,.portal .portal-brand small,.portal .account small,.portal .sidebar-user small,.portal .eyebrow-label,.portal .list-head,.portal .badge,.portal .tenant-room-lightbox-head small,.portal .tenant-room-thumb-label small{font-size:11px;letter-spacing:.07em}
 .portal .dashboard-shortcuts small,.portal .maintenance-content small,.portal .muted-note,.portal .bubble small,.portal .dashboard-bill-breakdown dt small{font-size:11.5px;line-height:1.45}
@@ -140,3 +140,12 @@
 .portal .dashboard-bill-total dt,.portal .dashboard-bill-total dd{font-size:15px;font-weight:800}
 .portal .field input,.portal .field select,.portal .field textarea,.portal .chat-form textarea{font-size:14px}
 @media(max-width:600px){.portal .field input,.portal .field select,.portal .field textarea,.portal .chat-form textarea{font-size:16px}}
+
+/* Adaptasi perangkat sentuh, safe-area mobile, dan gestur swipe galeri. */
+.portal .tenant-room-stage{touch-action:pan-y}
+.portal .tenant-room-zoom-btn,.portal .tenant-room-nav button,.portal .tenant-room-lightbox-close{width:40px;height:40px}
+.portal .mini-month td button{min-width:34px;min-height:34px;font-size:11.5px}
+.portal .mini-month-heading button,.portal .week-controls button{min-width:38px;min-height:38px;display:inline-grid;place-items:center;border-radius:8px}
+@media(max-width:900px){.portal{padding-bottom:max(20px,env(safe-area-inset-bottom))}.portal aside.opened{padding-bottom:max(20px,env(safe-area-inset-bottom))}.portal .menu-toggle{min-height:44px}}
+@media(pointer:coarse){.portal .tenant-room-zoom-btn,.portal .tenant-room-nav button,.portal .tenant-room-lightbox-close,.portal .mini-month-heading button,.portal .week-controls button,.portal .tabs button,.portal .primary-action,.portal .secondary-action,.portal aside .nav-item,.portal aside .logout{min-width:44px;min-height:44px}.portal .calendar-table td button{width:38px;height:38px}.portal .mini-month td button{min-width:36px;min-height:38px}}
+@media(hover:none){.portal .overview-grid>.overview-card-link:hover,.portal .dashboard-shortcuts>a:hover,.portal .list-row-link:hover,.portal .tenant-room-thumb:hover,.portal .tenant-room-stage:hover .tenant-room-stage-trigger img,.portal aside .logout:hover{transform:none}}

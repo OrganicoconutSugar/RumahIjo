@@ -10,7 +10,7 @@ class RoomInventory
     /**
      * Nomor kamar yang masih kosong menurut daftar terakhir dari pemilik kost.
      */
-    private const AVAILABLE_ROOM_NUMBERS = [105, 109];
+    private const AVAILABLE_ROOM_NUMBERS = [108, 109];
 
     /**
      * Harga sewa bulanan resmi setiap tipe kamar.
@@ -20,9 +20,9 @@ class RoomInventory
     public static function roomTypes(): array
     {
         return [
-            ['name' => 'Standar', 'price' => 500000],
-            ['name' => 'Deluxe', 'price' => 700000],
-            ['name' => 'Premium', 'price' => 850000],
+            ['name' => 'Kosongan', 'price' => 650000],
+            ['name' => 'Isian', 'price' => 700000],
+            ['name' => 'Full', 'price' => 750000],
         ];
     }
 

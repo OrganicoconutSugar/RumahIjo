@@ -145,25 +145,51 @@
     align-items: stretch;
 }
 
+.room-inventory-heading {
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
 .owner-rooms-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
     gap: 12px;
+    align-items: start;
 }
 
 .owner-room-card {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    padding: 18px;
+    gap: 14px;
+    padding: 16px 18px;
     border: 1px solid var(--border);
-    border-radius: 16px;
+    border-radius: 14px;
     background: var(--surface);
+    transition: border-color .18s ease, transform .18s ease;
+}
+
+@media (hover: hover) {
+    .owner-room-card:hover {
+        border-color: color-mix(in srgb, var(--accent) 34%, var(--border));
+        transform: translateY(-2px);
+    }
+
+    .owner-room-card.is-editing:hover {
+        transform: none;
+    }
 }
 
 .owner-room-card.is-available {
     background: color-mix(in srgb, #3f6b4a 6%, var(--surface));
     border-color: color-mix(in srgb, #3f6b4a 24%, var(--border));
+}
+
+.owner-room-card.is-editing {
+    border-color: #355f41;
+}
+
+.portal[data-theme=dark] .owner-room-card.is-editing {
+    border-color: #8cc084;
 }
 
 .owner-room-top {
@@ -174,16 +200,170 @@
 }
 
 .owner-room-number {
-    font-size: 26px;
+    font-size: 20px;
     font-weight: 800;
-    letter-spacing: -.05em;
-    line-height: 1;
+    letter-spacing: -.03em;
+    line-height: 1.1;
 }
 
 .owner-room-meta {
     font-size: 11px;
     color: var(--muted);
+    margin-top: 4px;
+}
+
+.room-card-occupant {
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.room-card-occupant strong {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.room-card-occupant strong.is-vacant {
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.room-card-occupant span {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.room-card-note {
+    margin: 6px 0 0 !important;
+    font-size: 11px !important;
+    line-height: 1.45 !important;
+    color: var(--muted) !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.room-card-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 2px;
+}
+
+.room-card-ghost-link {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.room-card-ghost-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.room-card-edit-toggle {
+    border: 0;
+    background: transparent;
+    padding: 5px 8px;
+    margin-right: -8px;
+    border-radius: 8px;
+    color: var(--muted);
+    font: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease;
+}
+
+.room-card-edit-toggle:hover,
+.room-card-edit-toggle.is-open {
+    background: var(--page);
+    color: var(--text);
+}
+
+.room-card-editor {
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    display: grid;
+    gap: 10px;
+}
+
+.room-card-editor .field {
+    margin-top: 0;
+    font-size: 11px;
+}
+
+.room-card-editor .field input,
+.room-card-editor .field select {
+    padding: 9px 11px;
     margin-top: 5px;
+    font-size: 12.5px;
+    border-radius: 10px;
+}
+
+.room-card-editor-foot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 2px;
+}
+
+.room-card-save-btn {
+    flex: 1;
+    border: 0;
+    border-radius: 10px;
+    padding: 9px 12px;
+    background: #355f41;
+    color: #fff;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color .15s ease;
+}
+
+.room-card-save-btn:hover:not(:disabled) {
+    background: #294d33;
+}
+
+.room-card-save-btn:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.room-card-cancel-btn {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.room-card-cancel-btn:hover {
+    color: var(--text);
+    background: var(--page);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .owner-room-card {
+        transition: none;
+    }
+
+    .owner-room-card:hover {
+        transform: none;
+    }
 }
 
 .owner-occupant-box {
@@ -205,8 +385,55 @@
     font-size: 10px;
 }
 
+.owner-occupant-filled {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.owner-occupant-info {
+    min-width: 0;
+}
+
+.owner-detail-btn {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 12px;
+    border: 1px solid color-mix(in srgb, #355f41 28%, var(--border));
+    border-radius: 9px;
+    background: var(--surface);
+    color: #355f41;
+    font-size: 11px;
+    font-weight: 800;
+    text-decoration: none;
+    transition: background-color .15s ease, border-color .15s ease, transform .15s ease;
+}
+
+.owner-detail-btn:hover {
+    background: #e6f0e2;
+    border-color: #355f41;
+    transform: translateY(-1px);
+}
+
+.portal[data-theme=dark] .owner-detail-btn {
+    background: var(--surface);
+    border-color: #55785c;
+    color: #c6e1c2;
+}
+
+.portal[data-theme=dark] .owner-detail-btn:hover {
+    background: #304b35;
+    border-color: #8cc084;
+}
+
 .owner-table-wrap {
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x pan-y;
     border: 1px solid var(--border);
     border-radius: 14px;
     background: var(--surface);
@@ -860,8 +1087,9 @@
 .owner-portal .owner-verify-amount,
 .owner-portal .bill-summary-total dd {
     font-family: var(--font-display, system-ui, sans-serif);
+    font-weight: 800;
     font-variant-numeric: tabular-nums;
-    letter-spacing: -.025em;
+    letter-spacing: -.03em;
 }
 
 .owner-credential-code code,
@@ -883,4 +1111,28 @@
 .owner-table td small,
 .owner-covered-list small {
     font-size: 11.5px;
+}
+
+@media (pointer: coarse) {
+    .owner-filters button,
+    .owner-actions button,
+    .owner-action-link,
+    .bill-extras-toggles button,
+    .bill-due-toggle,
+    .owner-danger-button {
+        min-height: 44px;
+    }
+
+    .owner-table a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .owner-portal * {
+        transition: none !important;
+        animation: none !important;
+    }
 }

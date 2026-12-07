@@ -71,7 +71,7 @@ export default function RoomDetailsDialog({ room, onClose, onContact }) {
           if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); changePhoto(event.key === 'ArrowLeft' ? -1 : 1); }
         }}>
           <div className="gallery-stage" role="group" aria-roledescription="slide" aria-label={`Foto ${photoIndex + 1} dari 4`}>
-            {activePhoto ? <img src={activePhoto.src} alt={activePhoto.alt || `Foto asli ${room.name} ${room.type}, ${photoIndex + 1}`} className="gallery-photo" onError={() => setFailedPhotos(indices => [...indices, photoIndex])}/> : <div className="gallery-placeholder"><Home size={100}/><strong>Foto {String(photoIndex + 1).padStart(2, '0')}</strong><span>Foto asli kamar belum ditambahkan.</span></div>}
+            {activePhoto ? <img src={activePhoto.src} alt={activePhoto.alt || `Foto asli ${room.name} ${room.type}, ${photoIndex + 1}`} className="gallery-photo" width="900" height="1200" decoding="async" onError={() => setFailedPhotos(indices => [...indices, photoIndex])}/> : <div className="gallery-placeholder"><Home size={100}/><strong>Foto {String(photoIndex + 1).padStart(2, '0')}</strong><span>Foto asli kamar belum ditambahkan.</span></div>}
             <div className="gallery-navigation">
               <button type="button" onClick={() => changePhoto(-1)} aria-label="Foto sebelumnya"><span className="reverse-arrow"><ArrowRight size={20}/></span></button>
               <span aria-live="polite" aria-atomic="true">{String(photoIndex + 1).padStart(2, '0')} <small>/ 04</small></span>
@@ -80,7 +80,7 @@ export default function RoomDetailsDialog({ room, onClose, onContact }) {
           </div>
           <div className="gallery-thumbnails" aria-label="Pilih foto kamar">
             {photos.map((photo, index) => <button type="button" key={index} onClick={() => setPhotoIndex(index)} aria-label={`Lihat foto ${index + 1}`} aria-pressed={photoIndex === index}>
-              {photo && !failedPhotos.includes(index) ? <img className="gallery-thumb-photo" src={photo.src} alt="" onError={() => setFailedPhotos(indices => [...indices, index])}/> : <><Home size={28}/><span>{String(index + 1).padStart(2, '0')}</span></>}
+              {photo && !failedPhotos.includes(index) ? <img className="gallery-thumb-photo" src={photo.src} alt="" width="900" height="1200" loading="lazy" decoding="async" onError={() => setFailedPhotos(indices => [...indices, index])}/> : <><Home size={28}/><span>{String(index + 1).padStart(2, '0')}</span></>}
             </button>)}
           </div>
         </div>

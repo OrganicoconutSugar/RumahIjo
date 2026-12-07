@@ -25,7 +25,7 @@ function RoomTypeEditor({type}) {
     return <form className="panel" style={{marginBottom: 0}} onSubmit={submit}>
         <div className="panel-heading">
             <div>
-                <span className="eyebrow-label">TIPE {type.name.toUpperCase()}</span>
+                <span className="eyebrow-label">TIPE KAMAR</span>
                 <h2>{type.landing_label}</h2>
             </div>
             <span className="badge neutral">{money(type.price_monthly)}/bln</span>
@@ -55,6 +55,7 @@ function RoomTypeEditor({type}) {
 }
 
 function RoomCardEditor({room, roomTypes}) {
+    const [editing, setEditing] = useState(false);
     const form = useForm({
         room_type_id: room.room_type_id,
         status: room.status,
@@ -63,52 +64,87 @@ function RoomCardEditor({room, roomTypes}) {
 
     function submit(event) {
         event.preventDefault();
-        form.patch(`/pemilik/kamar/${room.id}`, {preserveScroll: true});
+        form.patch(`/pemilik/kamar/${room.id}`, {
+            preserveScroll: true,
+            onSuccess: () => setEditing(false),
+        });
     }
 
-    return <form className={`owner-room-card ${room.status === 'available' ? 'is-available' : ''}`} onSubmit={submit}>
+    function cancelEdit() {
+        form.setData({
+            room_type_id: room.room_type_id,
+            status: room.status,
+            notes: room.notes || '',
+        });
+        form.clearErrors();
+        setEditing(false);
+    }
+
+    return <article className={`owner-room-card ${room.status === 'available' ? 'is-available' : ''} ${editing ? 'is-editing' : ''}`}>
         <div className="owner-room-top">
             <div>
                 <div className="owner-room-number">Kamar {room.number}</div>
-                <div className="owner-room-meta">Lantai {room.floor} · {room.landing_label} ({money(room.price_monthly)})</div>
+                <div className="owner-room-meta">Lt. {room.floor} · {room.landing_label} · {money(room.price_monthly)}</div>
             </div>
             <StatusBadge status={room.status}/>
         </div>
 
-        {room.occupant ? <div className="owner-occupant-box">
-            <strong>{room.occupant.name}</strong>
-            <span>Kontrak aktif s.d. {formatDate(room.occupant.end_date)} · <Link className="text-link" href={`/pemilik/penyewa/${room.occupant.user_id}`}>Detail</Link></span>
-        </div> : <div className="owner-occupant-box">
-            <strong>Belum ada penghuni aktif</strong>
-            <span>Status dapat diatur bebas</span>
-        </div>}
+        <div className="room-card-occupant">
+            {room.occupant ? <>
+                <strong>{room.occupant.name}</strong>
+                <span>Kontrak s.d. {formatDate(room.occupant.end_date)}</span>
+            </> : <>
+                <strong className="is-vacant">Belum ada penghuni</strong>
+                <span>Tampil tersedia di halaman depan</span>
+            </>}
+            {room.notes && <p className="room-card-note">{room.notes}</p>}
+        </div>
 
-        <label className="field" style={{marginTop: 4}}>
-            Tipe kamar
-            <select value={form.data.room_type_id} onChange={e => form.setData('room_type_id', Number(e.target.value))}>
-                {roomTypes.map(type => <option key={type.id} value={type.id}>{type.landing_label} ({type.name})</option>)}
-            </select>
-        </label>
+        <div className="room-card-actions">
+            {room.occupant
+                ? <Link className="owner-detail-btn" href={`/pemilik/penyewa/${room.occupant.user_id}?from=kamar#biodata-penyewa`}>Detail</Link>
+                : <Link className="room-card-ghost-link" href="/pemilik/penyewa">Isi kamar</Link>}
+            <button
+                type="button"
+                className={`room-card-edit-toggle ${editing ? 'is-open' : ''}`}
+                aria-expanded={editing}
+                onClick={() => editing ? cancelEdit() : setEditing(true)}
+            >
+                {editing ? 'Tutup' : 'Atur'}
+            </button>
+        </div>
 
-        <label className="field" style={{marginTop: 6}}>
-            Status ketersediaan
-            <select value={form.data.status} onChange={e => form.setData('status', e.target.value)}>
-                <option value="available">Kosong (Tampil tersedia di Landing)</option>
-                <option value="occupied">Terisi</option>
-                <option value="maintenance">Perawatan</option>
-            </select>
-            {form.errors.status && <span className="error">{form.errors.status}</span>}
-        </label>
+        {editing && <form className="room-card-editor" onSubmit={submit}>
+            <label className="field">
+                Tipe kamar
+                <select value={form.data.room_type_id} onChange={e => form.setData('room_type_id', Number(e.target.value))}>
+                    {roomTypes.map(type => <option key={type.id} value={type.id}>{type.landing_label} ({money(type.price_monthly)})</option>)}
+                </select>
+            </label>
 
-        <label className="field" style={{marginTop: 6}}>
-            Catatan internal pemilik
-            <input type="text" value={form.data.notes} onChange={e => form.setData('notes', e.target.value)} placeholder="Opsional (tidak tampil ke publik)"/>
-        </label>
+            <label className="field">
+                Status ketersediaan
+                <select value={form.data.status} onChange={e => form.setData('status', e.target.value)}>
+                    <option value="available">Kosong (Tampil tersedia)</option>
+                    <option value="occupied">Terisi</option>
+                    <option value="maintenance">Perawatan</option>
+                </select>
+                {form.errors.status && <span className="error">{form.errors.status}</span>}
+            </label>
 
-        <button className="secondary-action" style={{marginTop: 'auto'}} disabled={form.processing}>
-            {form.processing ? 'Menyimpan…' : 'Simpan kamar'}
-        </button>
-    </form>;
+            <label className="field">
+                Catatan internal
+                <input type="text" value={form.data.notes} onChange={e => form.setData('notes', e.target.value)} placeholder="Opsional (internal pemilik)"/>
+            </label>
+
+            <div className="room-card-editor-foot">
+                <button type="submit" className="room-card-save-btn" disabled={form.processing}>
+                    {form.processing ? 'Menyimpan…' : 'Simpan'}
+                </button>
+                <button type="button" className="room-card-cancel-btn" onClick={cancelEdit}>Batal</button>
+            </div>
+        </form>}
+    </article>;
 }
 
 export default function Rooms({roomTypes, rooms}) {
@@ -124,7 +160,7 @@ export default function Rooms({roomTypes, rooms}) {
             </div>
 
             <section className="panel">
-                <div className="panel-heading">
+                <div className="panel-heading room-inventory-heading">
                     <div className="panel-title-group">
                         <OwnerIcon name="kamar" className="panel-title-icon"/>
                         <div>
@@ -132,10 +168,8 @@ export default function Rooms({roomTypes, rooms}) {
                             <h2>Status & penempatan kamar</h2>
                         </div>
                     </div>
-                </div>
 
-                <div className="owner-filter-bar">
-                    <div className="owner-chips">
+                    <div className="owner-chips" role="tablist" aria-label="Filter status kamar">
                         {[
                             ['all', `Semua (${rooms.length})`],
                             ['available', `Kosong (${rooms.filter(r => r.status === 'available').length})`],

@@ -6,7 +6,8 @@
 .theme-toggle:hover{background:var(--surface-soft)}
 .theme-toggle:active{transform:scale(.96)}
 .theme-toggle svg{flex:none}
-@media(max-width:600px){.theme-toggle{width:36px;padding:0;justify-content:center}.theme-toggle span{display:none}}
+@media(max-width:600px){.theme-toggle{width:44px;height:44px;padding:0;justify-content:center}.theme-toggle span{display:none}}
+@media(pointer:coarse){.theme-toggle{min-height:44px;min-width:44px}}
 @media(prefers-reduced-motion:reduce){.portal,.theme-toggle{transition:none}}
 
 .portal[data-theme=dark]{--accent-soft:#3a5a40;--danger:#f1b7a2}

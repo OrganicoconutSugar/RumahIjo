@@ -473,7 +473,6 @@ body {
   border: 1px solid rgba(44, 78, 51, .12);
   box-shadow: 0 22px 52px rgba(24, 48, 30, .18);
   pointer-events: none;
-  will-change: transform;
   animation: room-preview-in .18s ease-out both;
 }
 
@@ -699,6 +698,8 @@ body {
 
 footer {
   padding-inline: max(var(--landing-gutter), calc((100vw - var(--landing-max)) / 2 + var(--landing-gutter)));
+  content-visibility: auto;
+  contain-intrinsic-size: auto 560px;
 }
 
 .nav a:focus-visible,
@@ -713,7 +714,7 @@ footer {
 
 @media (max-width: 1100px) {
   .hero-grid {
-    grid-template-columns: minmax(340px, .9fr) minmax(430px, 1.1fr);
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
   }
 
   .hero-copy,
@@ -721,6 +722,47 @@ footer {
     min-height: 560px;
   }
 
+  .contact-section {
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+    gap: clamp(28px, 4vw, 56px);
+  }
+}
+
+/* Tablet hybrid adaptation (721px–1040px): 2-column grids instead of cramped 3-col */
+@media (max-width: 1040px) {
+  .property > .property-grid,
+  .furniture-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .plans {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .plan:nth-child(1),
+  .plan:nth-child(2) {
+    grid-column: span 1;
+  }
+
+  .plan:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 960px) {
+  .hero-grid,
+  .contact-section {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-copy,
+  .hero-visual {
+    min-height: auto;
+  }
+
+  .hero-visual {
+    min-height: 500px;
+  }
 }
 
 @media (max-width: 800px) {
@@ -826,7 +868,7 @@ footer {
   }
 }
 
-/* Role-based typography system: Bricolage Grotesque (Display) + Figtree (UI & Body) */
+/* Role-based typography system: Poppins ExtraBold (Display) + Poppins (UI & Body) */
 body {
   font-family: var(--font-body);
 }
@@ -845,6 +887,7 @@ body {
 .room-dialog-header h2,
 .marquee span {
   font-family: var(--font-display);
+  font-weight: 800;
 }
 
 .brand {
@@ -1033,6 +1076,69 @@ body {
   font-family: var(--font-display);
   font-size: 23px;
   letter-spacing: -.025em;
+}
+
+/* Adaptive touch, safe-area, and pointer-type refinements */
+.property-open {
+  touch-action: pan-y;
+}
+
+.hamburger {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+}
+
+.filters button {
+  min-height: 40px;
+}
+
+.gallery-navigation button,
+.dialog-close {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+footer {
+  padding-bottom: max(25px, env(safe-area-inset-bottom));
+}
+
+@media (pointer: coarse) {
+  .filters button,
+  .nav-links.open a,
+  .contact-item,
+  .plan-bottom,
+  .footer-map,
+  .furniture-options label {
+    min-height: 44px;
+  }
+
+  .room-slot .room {
+    min-height: 112px;
+  }
+
+  .property-title button {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (hover: none) {
+  .room:not(.taken):hover,
+  .plan:hover,
+  .property-card:hover,
+  .contact-item:hover,
+  .primary:hover,
+  .nav-links a:hover {
+    transform: none;
+  }
+
+  .room:not(.taken):active,
+  .plan:active,
+  .contact-item:active,
+  .primary:active {
+    transform: scale(.985);
+  }
 }
 
 @media (max-width: 600px) {

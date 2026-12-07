@@ -4,6 +4,8 @@ import RoomArtwork from './RoomArtwork';
 
 export default function RoomCard({ room, suspended, onOpen, onContact }) {
   const cardRef = useRef(null);
+  const swipeRef = useRef(null);
+  const swipedAtRef = useRef(0);
   const [photoIndex, setPhotoIndex] = useState(0);
   const [failedPhotos, setFailedPhotos] = useState([]);
   const [inView, setInView] = useState(false);
@@ -14,6 +16,27 @@ export default function RoomCard({ room, suspended, onOpen, onContact }) {
   const [paused, setPaused] = useState(false);
   const photos = room.photos.filter(photo => photo?.src && !failedPhotos.includes(photo.src));
   const activeIndex = photoIndex % (photos.length || 1);
+
+  function handleSwipeStart(event) {
+    if (photos.length < 2 || event.pointerType === 'mouse' || event.isPrimary === false) return;
+    swipeRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  }
+
+  function handleSwipeEnd(event) {
+    const start = swipeRef.current;
+    if (!start || start.id !== event.pointerId) return;
+    swipeRef.current = null;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (Math.abs(dx) >= 36 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+      swipedAtRef.current = Date.now();
+      setPhotoIndex(index => (index + (dx < 0 ? 1 : -1) + photos.length) % photos.length);
+    }
+  }
+
+  function handleSwipeCancel() {
+    swipeRef.current = null;
+  }
 
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.2 });
@@ -42,11 +65,14 @@ export default function RoomCard({ room, suspended, onOpen, onContact }) {
     <article ref={cardRef} className="property-card room-property-card" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} onFocusCapture={() => setFocused(true)} onBlurCapture={event => {
       if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
     }}>
-      <button type="button" className="property-open" aria-label={`Lihat detail KamarIjoku ${room.type}`} aria-haspopup="dialog" onClick={() => onOpen(room)}/>
+      <button type="button" className="property-open" aria-label={`Lihat detail KamarIjoku ${room.type}`} aria-haspopup="dialog" onClick={() => {
+        if (Date.now() - swipedAtRef.current < 350) return;
+        onOpen(room);
+      }} onPointerDown={handleSwipeStart} onPointerUp={handleSwipeEnd} onPointerCancel={handleSwipeCancel}/>
       <div className={`property-image image-${room.id} room-card-gallery`} role="region" aria-label={`Foto kamar ${room.type}`} aria-roledescription="carousel">
         {photos.length ? photos.map((photo, index) => (
           <div key={photo.src} className={`room-card-slide ${activeIndex === index ? 'is-active' : ''}`} role="group" aria-roledescription="slide" aria-label={`Foto ${index + 1} dari ${photos.length}`} aria-hidden={activeIndex !== index}>
-            <img src={photo.src} alt={photo.alt || `Sudut kamar RumahIjo ${index + 1}`} style={{ objectPosition: photo.position }} loading="lazy" decoding="async" width="1086" height="1448" onError={() => setFailedPhotos(failed => [...failed, photo.src])}/>
+            <img src={photo.src} alt={photo.alt || `Sudut kamar RumahIjo ${index + 1}`} style={{ objectPosition: photo.position }} loading="lazy" decoding="async" width="900" height="1200" onError={() => setFailedPhotos(failed => [...failed, photo.src])}/>
           </div>
         )) : <RoomArtwork type={room.type}/>}
         <span className="card-type">{room.type}</span>

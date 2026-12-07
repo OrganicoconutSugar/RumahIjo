@@ -35,7 +35,7 @@ export default function FurnitureCards() {
     <div className="property-grid furniture-grid">
       {furnitureItems.map(item => <article className="property-card furniture-card" key={item.id}>
         <div className={`property-image furniture-image furniture-image-${item.id}`}>
-          {item.photo ? <img className="furniture-photo" src={item.photo} alt={`Ikon 3D ${item.name}`} loading="lazy"/> : <FurnitureIllustration type={item.id}/>}
+          {item.photo ? <img className="furniture-photo" src={item.photo} alt={`Ikon 3D ${item.name}`} width="256" height="256" loading="lazy" decoding="async"/> : <FurnitureIllustration type={item.id}/>}
         </div>
         <div className="property-info"><div className="property-title"><div><span>FURNITURE</span><h3>{item.name}</h3></div></div><p className="furniture-description">{item.description}</p></div>
       </article>)}

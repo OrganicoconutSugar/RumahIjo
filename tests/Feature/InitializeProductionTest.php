@@ -17,8 +17,8 @@ class InitializeProductionTest extends TestCase
         $this->assertDatabaseCount('room_types', 3);
         $this->assertDatabaseCount('rooms', 10);
         $this->assertDatabaseCount('users', 0);
-        $this->assertSame(['Standar' => 500000, 'Deluxe' => 700000, 'Premium' => 850000], DB::table('room_types')->orderBy('id')->pluck('price_monthly', 'name')->map(fn ($price): int => (int) $price)->all());
-        $this->assertSame(['105', '109'], DB::table('rooms')->where('status', 'available')->orderBy('number')->pluck('number')->all());
+        $this->assertSame(['Kosongan' => 650000, 'Isian' => 700000, 'Full' => 750000], DB::table('room_types')->orderBy('id')->pluck('price_monthly', 'name')->map(fn ($price): int => (int) $price)->all());
+        $this->assertSame(['108', '109'], DB::table('rooms')->where('status', 'available')->orderBy('number')->pluck('number')->all());
     }
 
     public function test_rerunning_initialization_preserves_an_existing_room_status(): void

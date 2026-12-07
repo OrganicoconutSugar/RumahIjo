@@ -57,7 +57,7 @@ export default function TicketDetail({ticket, tenant, messages}) {
                         <p>{msg.body}</p>
                         {msg.attachments?.map((url, idx) => (
                             <a key={idx} href={url} target="_blank" rel="noopener noreferrer">
-                                <img className="chat-attachment" src={url} alt={`Lampiran ${idx + 1}`}/>
+                                <img className="chat-attachment" src={url} alt={`Lampiran ${idx + 1}`} loading="lazy" decoding="async"/>
                             </a>
                         ))}
                         <small>
