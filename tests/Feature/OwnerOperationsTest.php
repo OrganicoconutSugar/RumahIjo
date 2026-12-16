@@ -34,6 +34,10 @@ class OwnerOperationsTest extends TestCase
 
         $this->assertSame(550000, (int) DB::table('room_types')->where('id', $typeId)->value('price_monthly'));
 
+        $this->get('/')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->where('roomTypes.0.price_monthly', 550000));
+
         $this->actingAs($owner)->patch('/pemilik/kamar/'.$roomId, [
             'room_type_id' => $typeId,
             'status' => 'maintenance',
@@ -66,12 +70,14 @@ class OwnerOperationsTest extends TestCase
             'attachments' => [UploadedFile::fake()->image('panduan.jpg')],
         ])->assertRedirect();
 
+        $this->assertSame(1, DB::table('notifications')->where('notifiable_id', $tenant->id)->count());
+
         $this->actingAs($owner)->patch('/pemilik/tiket/'.$ticket->id.'/status', [
             'status' => 'approved',
         ])->assertRedirect();
 
         $this->assertSame('approved', $ticket->fresh()->status);
-        $this->assertGreaterThanOrEqual(2, DB::table('notifications')->where('notifiable_id', $tenant->id)->count());
+        $this->assertSame(2, DB::table('notifications')->where('notifiable_id', $tenant->id)->count());
     }
 
     public function test_owner_can_publish_and_delete_announcements_and_view_audit_logs(): void

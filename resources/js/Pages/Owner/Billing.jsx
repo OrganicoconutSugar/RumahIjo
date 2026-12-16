@@ -287,7 +287,8 @@ function SimpleInvoiceCreator({activeTenancies, invoices, onJumpToEdit}) {
             electricity_usage_kwh: showElectricity ? data.electricity_usage_kwh : '',
             late_fee_amount: lateFeeVal,
             deposit_total: depositVal,
-        })).post('/pemilik/tagihan', {
+        }));
+        form.post('/pemilik/tagihan', {
             preserveScroll: true,
             onSuccess: () => {
                 setShowWater(false);

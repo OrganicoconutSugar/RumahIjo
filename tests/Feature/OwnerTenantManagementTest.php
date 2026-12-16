@@ -107,6 +107,7 @@ class OwnerTenantManagementTest extends TestCase
         ])->assertRedirect();
 
         $this->assertSame('1671011903020004', $profile->fresh()->nik);
+        $this->assertSame('Sinta Maharani Putri', $tenant->fresh()->name);
 
         $signedUrl = URL::temporarySignedRoute('owner.ktp', now()->addMinutes(10), ['profile' => $profile->id]);
         $this->actingAs($owner)->get($signedUrl)->assertOk();
@@ -152,5 +153,47 @@ class OwnerTenantManagementTest extends TestCase
 
         $this->assertTrue($tenant->fresh()->must_change_password);
         $this->actingAs($tenant->fresh())->get('/penyewa/dashboard')->assertRedirect('/penyewa/pengaturan');
+    }
+
+    public function test_updating_tenancy_cannot_activate_a_second_active_contract_for_same_tenant(): void
+    {
+        $owner = $this->owner();
+        $tenant = User::factory()->create(['role' => 'tenant', 'is_active' => true, 'must_change_password' => false]);
+        $roomA = $this->createAvailableRoom('108');
+        $roomB = $this->createAvailableRoom('109');
+
+        $this->actingAs($owner)->post('/pemilik/penyewa/'.$tenant->id.'/kontrak', [
+            'room_id' => $roomA,
+            'start_date' => '2026-11-01',
+            'end_date' => '2026-11-30',
+            'due_day' => 5,
+            'monthly_price' => 650000,
+            'deposit_amount' => 0,
+            'status' => 'active',
+        ])->assertRedirect();
+
+        $this->actingAs($owner)->post('/pemilik/penyewa/'.$tenant->id.'/kontrak', [
+            'room_id' => $roomB,
+            'start_date' => '2026-12-01',
+            'end_date' => '2026-12-31',
+            'due_day' => 5,
+            'monthly_price' => 750000,
+            'deposit_amount' => 0,
+            'status' => 'pending',
+        ])->assertRedirect();
+
+        $pendingTenancyId = (int) DB::table('tenancies')->where('room_id', $roomB)->value('id');
+
+        $this->actingAs($owner)->patch('/pemilik/kontrak/'.$pendingTenancyId, [
+            'start_date' => '2026-12-01',
+            'end_date' => '2026-12-31',
+            'due_day' => 5,
+            'monthly_price' => 750000,
+            'deposit_amount' => 0,
+            'status' => 'active',
+        ])->assertSessionHasErrors('status');
+
+        $this->assertSame('pending', DB::table('tenancies')->where('id', $pendingTenancyId)->value('status'));
+        $this->assertSame('available', DB::table('rooms')->where('id', $roomB)->value('status'));
     }
 }

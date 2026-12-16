@@ -146,4 +146,39 @@ class OwnerBillingTest extends TestCase
             'subject_id' => $payment->id,
         ]);
     }
+
+    public function test_owner_can_clear_optional_utility_usage_when_correcting_invoice(): void
+    {
+        [$owner, , $tenancyId] = $this->setupOwnerAndTenancy();
+        $invoice = Invoice::create([
+            'tenancy_id' => $tenancyId,
+            'number' => 'RIJ-102-SEWA-2026-12',
+            'type' => 'rent',
+            'period_start' => '2026-12-01',
+            'period_end' => '2026-12-31',
+            'due_date' => '2026-12-05',
+            'amount' => 730000,
+            'rent_amount' => 700000,
+            'water_amount' => 30000,
+            'water_usage_m3' => 4.5,
+            'electricity_amount' => 0,
+            'late_fee_amount' => 0,
+            'status' => 'unpaid',
+        ]);
+
+        $this->actingAs($owner)->patch('/pemilik/tagihan/'.$invoice->id, [
+            'action' => 'update',
+            'due_date' => '2026-12-10',
+            'rent_amount' => 700000,
+            'water_amount' => 0,
+            'water_usage_m3' => '',
+            'electricity_amount' => 0,
+            'electricity_usage_kwh' => '',
+            'late_fee_amount' => 0,
+        ])->assertRedirect();
+
+        $fresh = $invoice->fresh();
+        $this->assertSame(700000, (int) $fresh->amount);
+        $this->assertNull($fresh->water_usage_m3);
+    }
 }

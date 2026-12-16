@@ -268,14 +268,23 @@ class OwnerBillingController extends Controller
             $dueDate = Carbon::parse($data['due_date'])->toDateString();
             $status = Carbon::parse($dueDate)->lt(today()) ? 'overdue' : 'unpaid';
 
+            $waterUsage = $item->water_usage_m3;
+            if (in_array($item->type, ['rent', 'water'], true) && array_key_exists('water_usage_m3', $data)) {
+                $waterUsage = ($data['water_usage_m3'] !== null && $data['water_usage_m3'] !== '') ? (float) $data['water_usage_m3'] : null;
+            }
+            $electricityUsage = $item->electricity_usage_kwh;
+            if ($item->type === 'rent' && array_key_exists('electricity_usage_kwh', $data)) {
+                $electricityUsage = ($data['electricity_usage_kwh'] !== null && $data['electricity_usage_kwh'] !== '') ? (float) $data['electricity_usage_kwh'] : null;
+            }
+
             $item->forceFill([
                 'due_date' => $dueDate,
                 'amount' => $total,
                 'rent_amount' => $rentAmount,
                 'water_amount' => $waterAmount,
-                'water_usage_m3' => in_array($item->type, ['rent', 'water'], true) && array_key_exists('water_usage_m3', $data) && $data['water_usage_m3'] !== null && $data['water_usage_m3'] !== '' ? (float) $data['water_usage_m3'] : $item->water_usage_m3,
+                'water_usage_m3' => $waterUsage,
                 'electricity_amount' => $electricityAmount,
-                'electricity_usage_kwh' => $item->type === 'rent' && array_key_exists('electricity_usage_kwh', $data) && $data['electricity_usage_kwh'] !== null && $data['electricity_usage_kwh'] !== '' ? (float) $data['electricity_usage_kwh'] : $item->electricity_usage_kwh,
+                'electricity_usage_kwh' => $electricityUsage,
                 'late_fee_amount' => $lateFeeAmount,
                 'status' => $status,
             ])->save();

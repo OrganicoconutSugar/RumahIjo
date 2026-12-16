@@ -1,9 +1,9 @@
 const roomCategories = {
   Kosongan: { name: 'Kosongan', features: [], description: 'Ruang kosong yang siap kamu tata sesuai kebutuhan.' },
-  Isian: { name: 'Isian', features: [], description: 'Isi kamar bisa disesuaikan dengan permintaanmu.' },
+  Isian: { name: 'Isian', features: [], description: 'Isi kamar bisa disesuaikan dengan permintaanmu (maksimal 2 barang).' },
   Full: { name: 'Full', features: ['Kasur', 'Kipas', 'Gantungan', 'Lemari'], description: 'Perlengkapan utama sudah tersedia agar kamu bisa langsung menempati kamar.' },
   Standar: { name: 'Kosongan', features: [], description: 'Ruang kosong yang siap kamu tata sesuai kebutuhan.' },
-  Deluxe: { name: 'Isian', features: [], description: 'Isi kamar bisa disesuaikan dengan permintaanmu.' },
+  Deluxe: { name: 'Isian', features: [], description: 'Isi kamar bisa disesuaikan dengan permintaanmu (maksimal 2 barang).' },
   Premium: { name: 'Full', features: ['Kasur', 'Kipas', 'Gantungan', 'Lemari'], description: 'Perlengkapan utama sudah tersedia agar kamu bisa langsung menempati kamar.' },
 };
 
@@ -32,11 +32,14 @@ export function getLandingRooms(roomTypes, defaultPhotos = []) {
 }
 
 export const requestableFurniture = ['Kasur', 'Kipas', 'Gantungan', 'Lemari'];
+export const maxRequestableFurniture = 2;
 
 export function buildRoomInquiry(room, requestedItems = [], note = '') {
   const intro = `Halo RumahIjo, saya ingin bertanya tentang ${room.name} ${room.type}.`;
   if (room.type !== 'Isian') return intro;
-  const items = requestableFurniture.filter(item => requestedItems.includes(item));
+  const items = requestableFurniture
+    .filter(item => requestedItems.includes(item))
+    .slice(0, maxRequestableFurniture);
   const details = [items.length ? `Permintaan barang: ${items.join(', ')}.` : '', note.trim() ? `Permintaan lainnya: ${note.trim()}` : ''];
   return [intro, ...details].filter(Boolean).join('\n');
 }

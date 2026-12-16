@@ -160,7 +160,7 @@ class OwnerPortalController extends Controller
 
     public function audit(Request $request): Response
     {
-        $prefix = trim((string) $request->query('filter', ''));
+        $prefix = preg_replace('/[^a-z0-9_-]/i', '', trim((string) $request->query('filter', ''))) ?? '';
         $query = DB::table('audit_logs')
             ->leftJoin('users', 'users.id', '=', 'audit_logs.actor_id')
             ->orderByDesc('audit_logs.id')

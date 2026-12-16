@@ -138,7 +138,7 @@ function House({ rotationTarget, reduced }) {
   });
 
   return (
-    <group ref={group} position={[0, -.7, 0]}>
+    <group ref={group} position={[0, -.75, 0]}>
       <Box position={[0, -.13, 0]} size={[8.5, .24, 7.2]} color="#bdcba9" />
       <Box position={[0, .015, .2]} size={[6.4, .05, 5.5]} color="#dce1ce" />
       <Box position={[0, 1, -2.1]} size={[6.9, 2, 1.55]} color="#f6f5eb" />
@@ -277,7 +277,7 @@ export default function HouseViewer3D() {
       aria-label="Ilustrasi rumah kost berbentuk L dengan enam pintu di bawah, satu pintu di atas, dan tangga spiral, atap genteng, pagar dan dua motor trail. Geser untuk memutar"
     >
       <HouseBoundary>
-        <Canvas frameloop={frameLoop} onCreated={state => { invalidate.current = state.invalidate; }} shadows dpr={[1, 1.5]} camera={{ position: [10, 9, 11], fov: 38 }} gl={{ antialias: true, alpha: true }}>
+        <Canvas frameloop={frameLoop} onCreated={state => { invalidate.current = state.invalidate; }} shadows dpr={[1, 1.5]} camera={{ position: [8.1, 7.3, 8.9], fov: 37 }} gl={{ antialias: true, alpha: true }}>
           <ambientLight intensity={1.8} />
           <directionalLight position={[5, 9, 5]} intensity={2.4} castShadow />
           <Suspense fallback={null}>

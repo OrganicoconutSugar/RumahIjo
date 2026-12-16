@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight, Home, X } from './Icons3D';
-import { buildRoomInquiry, requestableFurniture } from './landingData';
+import { buildRoomInquiry, maxRequestableFurniture, requestableFurniture } from './landingData';
 
 export default function RoomDetailsDialog({ room, onClose, onContact }) {
   const dialogRef = useRef(null);
@@ -11,6 +11,7 @@ export default function RoomDetailsDialog({ room, onClose, onContact }) {
   const photos = Array.from({ length: 4 }, (_, index) => room.photos?.[index] ?? null);
   const activePhoto = failedPhotos.includes(photoIndex) ? null : photos[photoIndex];
   const isCustomRoom = room.type === 'Isian';
+  const isLimitReached = requestedItems.length >= maxRequestableFurniture;
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -36,7 +37,11 @@ export default function RoomDetailsDialog({ room, onClose, onContact }) {
   }
 
   function toggleItem(item) {
-    setRequestedItems(items => items.includes(item) ? items.filter(value => value !== item) : [...items, item]);
+    setRequestedItems(items => {
+      if (items.includes(item)) return items.filter(value => value !== item);
+      if (items.length >= maxRequestableFurniture) return items;
+      return [...items, item];
+    });
   }
 
   function handleBackdrop(event) {
@@ -87,9 +92,13 @@ export default function RoomDetailsDialog({ room, onClose, onContact }) {
         <div className="room-dialog-info">
           <div className="dialog-price"><span>Harga sewa</span><strong>{room.price}</strong></div>
           {room.type === 'Kosongan' && <p className="dialog-description">Kamar tanpa furnitur bawaan, siap diisi dengan barang milikmu sendiri.</p>}
-          {isCustomRoom && <p className="dialog-description">Pilih barang yang ingin kamu minta untuk melengkapi kamar. Ketersediaan dan biaya akan dikonfirmasi pengelola.</p>}
+          {isCustomRoom && <p className="dialog-description">Pilih maksimal {maxRequestableFurniture} barang yang ingin kamu minta untuk melengkapi kamar (boleh pilih 1 atau kurang). Ketersediaan dan biaya akan dikonfirmasi pengelola.</p>}
           {room.features.length > 0 && <div className="dialog-furniture"><h3>Furnitur yang disediakan</h3><div className="feature-list">{room.features.map(item => <span key={item}>{item}</span>)}</div></div>}
-          {isCustomRoom && <fieldset className="furniture-requests"><legend>Mau diisi apa?</legend><div className="furniture-options">{requestableFurniture.map(item => <label key={item}><input type="checkbox" checked={requestedItems.includes(item)} onChange={() => toggleItem(item)}/><span>{item}</span></label>)}</div><label className="request-note">Permintaan lainnya <span>(opsional)</span><textarea rows="2" maxLength={500} value={requestNote} onChange={event => setRequestNote(event.target.value)} placeholder="Tulis barang atau kebutuhan lainnya"/></label></fieldset>}
+          {isCustomRoom && <fieldset className="furniture-requests" aria-describedby="furniture-limit-hint"><legend>Mau diisi apa?</legend><div className="furniture-requests-meta"><p id="furniture-limit-hint" className="furniture-limit-hint">Maksimal {maxRequestableFurniture} pilihan (tidak boleh lebih). Boleh pilih 1 saja atau kurang sesuai kebutuhanmu.</p><span className={`furniture-limit-count${isLimitReached ? ' is-max' : ''}`} aria-live="polite">{requestedItems.length} / {maxRequestableFurniture} dipilih{isLimitReached ? ' · Maksimal' : ''}</span></div><div className="furniture-options">{requestableFurniture.map(item => {
+            const checked = requestedItems.includes(item);
+            const disabled = !checked && isLimitReached;
+            return <label key={item} className={disabled ? 'is-disabled' : undefined} aria-disabled={disabled || undefined}><input type="checkbox" checked={checked} disabled={disabled} onChange={() => toggleItem(item)}/><span>{item}</span></label>;
+          })}</div><label className="request-note">Permintaan lainnya <span>(opsional)</span><textarea rows="2" maxLength={500} value={requestNote} onChange={event => setRequestNote(event.target.value)} placeholder="Tulis barang atau kebutuhan lainnya"/></label></fieldset>}
           <div className="dialog-utilities"><h3>Listrik & air PDAM</h3><p><strong>Listrik:</strong> token pribadi, dibayar terpisah dari biaya sewa.</p><p><strong>Air PDAM:</strong> hubungi pengelola untuk memastikan biaya dan ketentuannya.</p></div>
           <button type="button" className="primary dialog-contact" onClick={() => onContact(buildRoomInquiry(room, requestedItems, requestNote))}>Tanyakan via WhatsApp <ArrowUpRight size={19}/></button>
           <p className="dialog-contact-note">Pilihanmu akan dimasukkan ke pesan pada formulir kontak.</p>

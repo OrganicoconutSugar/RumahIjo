@@ -2,6 +2,7 @@ import React, {useState} from 'react';
 import {Link, router, usePage} from '@inertiajs/react';
 import {Moon, Sun} from 'lucide-react';
 import TypingGreeting from '../TypingGreeting.jsx';
+import FlashToast from '../FlashToast.jsx';
 import '../portal.css';
 import '../portal-theme.css';
 import './owner.css';
@@ -64,17 +65,18 @@ export function StatusBadge({status, children}) {
     return <span className={`badge ${tone}`}>{children || statusLabels[status] || status}</span>;
 }
 
-export function TemporaryPasswordBanner({credential}) {
+function TemporaryPasswordBanner({credential}) {
     const [copied, setCopied] = useState(false);
     if (!credential?.password) {
         return null;
     }
 
     function copyPassword() {
-        if (navigator.clipboard) {
-            navigator.clipboard.writeText(credential.password);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
+        if (navigator.clipboard?.writeText) {
+            navigator.clipboard.writeText(credential.password).then(() => {
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2000);
+            }).catch(() => {});
         }
     }
 
@@ -179,11 +181,10 @@ export default function OwnerLayout({page, title, subtitle, children}) {
                 </div>
             </header>
 
-            {flash?.success && <div className="notice" role="status">{flash.success}</div>}
-            {flash?.warning && <div className="notice owner-warning" role="alert">{flash.warning}</div>}
             <TemporaryPasswordBanner credential={flash?.temporary_password}/>
 
             <div className="owner-main">{children}</div>
         </section>
+        <FlashToast flash={flash}/>
     </main>;
 }

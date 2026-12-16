@@ -210,7 +210,10 @@ class OwnerTenantController extends Controller
         }
 
         DB::transaction(function () use ($request, $user, $profile, $data, $phone): void {
-            $user->forceFill(['phone' => $phone])->save();
+            $user->forceFill([
+                'name' => $data['full_name'],
+                'phone' => $phone,
+            ])->save();
             $profile->fill($data);
             $changed = array_keys($profile->getDirty());
             $profile->consent_at ??= now();
@@ -339,9 +342,15 @@ class OwnerTenantController extends Controller
             'status' => 'required|in:active,pending,ended',
         ]);
 
-        DB::transaction(function () use ($request, $tenancy, $existing, $data): void {
-            if ($data['status'] === 'active' && $existing->status !== 'active') {
-                if (DB::table('tenancies')->where('room_id', $existing->room_id)->where('status', 'active')->where('id', '!=', $tenancy)->exists()) {
+        DB::transaction(function () use ($request, $tenancy, $data): void {
+            $locked = DB::table('tenancies')->where('id', $tenancy)->lockForUpdate()->first();
+            abort_unless($locked !== null, 404);
+
+            if ($data['status'] === 'active' && $locked->status !== 'active') {
+                if (DB::table('tenancies')->where('user_id', $locked->user_id)->where('status', 'active')->where('id', '!=', $tenancy)->exists()) {
+                    throw ValidationException::withMessages(['status' => 'Penyewa ini masih memiliki kontrak aktif lain.']);
+                }
+                if (DB::table('tenancies')->where('room_id', $locked->room_id)->where('status', 'active')->where('id', '!=', $tenancy)->exists()) {
                     throw ValidationException::withMessages(['status' => 'Kamar ini sudah memiliki kontrak aktif lain.']);
                 }
             }
@@ -357,11 +366,11 @@ class OwnerTenantController extends Controller
             ]);
 
             if ($data['status'] === 'active') {
-                DB::table('rooms')->where('id', $existing->room_id)->update(['status' => 'occupied', 'updated_at' => now()]);
-            } elseif ($data['status'] === 'ended') {
-                $stillOccupied = DB::table('tenancies')->where('room_id', $existing->room_id)->where('status', 'active')->exists();
+                DB::table('rooms')->where('id', $locked->room_id)->update(['status' => 'occupied', 'updated_at' => now()]);
+            } elseif ($locked->status === 'active' || $data['status'] === 'ended') {
+                $stillOccupied = DB::table('tenancies')->where('room_id', $locked->room_id)->where('status', 'active')->exists();
                 if (! $stillOccupied) {
-                    DB::table('rooms')->where('id', $existing->room_id)->update(['status' => 'available', 'updated_at' => now()]);
+                    DB::table('rooms')->where('id', $locked->room_id)->update(['status' => 'available', 'updated_at' => now()]);
                 }
             }
 

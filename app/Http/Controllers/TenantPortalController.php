@@ -20,7 +20,15 @@ class TenantPortalController extends Controller
 {
     private function tenancy(Request $request)
     {
-        return DB::table('tenancies')->join('rooms', 'rooms.id', '=', 'tenancies.room_id')->join('room_types', 'room_types.id', '=', 'rooms.room_type_id')->where('tenancies.user_id', $request->user()->id)->whereIn('tenancies.status', ['active', 'pending'])->select('tenancies.*', 'rooms.number', 'rooms.floor', 'room_types.name as room_type', 'room_types.facilities')->first();
+        return DB::table('tenancies')
+            ->join('rooms', 'rooms.id', '=', 'tenancies.room_id')
+            ->join('room_types', 'room_types.id', '=', 'rooms.room_type_id')
+            ->where('tenancies.user_id', $request->user()->id)
+            ->whereIn('tenancies.status', ['active', 'pending'])
+            ->orderByRaw("case when tenancies.status = 'active' then 0 else 1 end")
+            ->orderByDesc('tenancies.id')
+            ->select('tenancies.*', 'rooms.number', 'rooms.floor', 'room_types.name as room_type', 'room_types.facilities')
+            ->first();
     }
 
     private function invoices(Request $request)

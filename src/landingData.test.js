@@ -23,10 +23,12 @@ test('landing categories show the owner’s furniture choices and the monthly pr
   assert.deepEqual(getLandingRooms([{ name: 'Premium', price_monthly: 750000 }])[0].features, rooms[2].features);
 });
 
-test('custom room inquiries preserve selected furniture and notes without promising prices', () => {
+test('custom room inquiries preserve selected furniture up to max 2 items and notes without promising prices', () => {
   const room = { name: 'KamarIjoku', type: 'Isian' };
   const inquiry = buildRoomInquiry(room, ['Lemari', 'Kasur', 'unknown'], ' Meja belajar ');
   assert.equal(inquiry, 'Halo RumahIjo, saya ingin bertanya tentang KamarIjoku Isian.\nPermintaan barang: Kasur, Lemari.\nPermintaan lainnya: Meja belajar');
+  assert.equal(buildRoomInquiry(room, ['Kasur']), 'Halo RumahIjo, saya ingin bertanya tentang KamarIjoku Isian.\nPermintaan barang: Kasur.');
+  assert.equal(buildRoomInquiry(room, ['Kasur', 'Kipas', 'Gantungan', 'Lemari']), 'Halo RumahIjo, saya ingin bertanya tentang KamarIjoku Isian.\nPermintaan barang: Kasur, Kipas.');
   assert.equal(buildRoomInquiry(room), 'Halo RumahIjo, saya ingin bertanya tentang KamarIjoku Isian.');
   assert.equal(buildRoomInquiry({ ...room, type: 'Full' }, ['Kasur'], 'Meja'), 'Halo RumahIjo, saya ingin bertanya tentang KamarIjoku Full.');
 });

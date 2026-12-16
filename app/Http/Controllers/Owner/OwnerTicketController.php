@@ -129,7 +129,7 @@ class OwnerTicketController extends Controller
                 foreach ($request->file('attachments', []) as $file) {
                     $paths[] = $file->store('ticket-attachments', 'local');
                 }
-                TicketMessage::create([
+                $message = TicketMessage::create([
                     'ticket_id' => $locked->id,
                     'sender_id' => $request->user()->id,
                     'body' => $request->input('body') ?: '',
@@ -137,6 +137,14 @@ class OwnerTicketController extends Controller
                 ]);
                 $locked->forceFill(['last_message_at' => now()])->save();
                 PortalActivity::audit($request->user()->id, 'ticket.replied', 'ticket', $locked->id, ['last_message_at']);
+                PortalActivity::notify(
+                    (int) $locked->user_id,
+                    'ticket-reply-'.$message->id,
+                    'Balasan baru dari pemilik',
+                    'Pemilik membalas tiket "'.$locked->subject.'".',
+                    '/penyewa/tiket/'.$locked->id,
+                    'ticket'
+                );
             });
         } catch (\Throwable $e) {
             Storage::disk('local')->delete($paths);

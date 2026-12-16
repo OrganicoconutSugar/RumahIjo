@@ -8,6 +8,7 @@ import NotificationMenu from './NotificationMenu.jsx';
 import Calendar from './Calendar.jsx';
 import {getLandingRooms} from '../../../src/landingData.js';
 import TypingGreeting from './TypingGreeting.jsx';
+import FlashToast from './FlashToast.jsx';
 import TenantRoomGallery from './TenantRoomGallery.jsx';
 import {utilityBreakdown,utilityUsageLabel} from './UtilityUsageChart.jsx';
 import './portal.css';
@@ -33,7 +34,8 @@ export function Layout({user,page,children}) {
    <nav aria-label="Navigasi penyewa">{links.map(([group,path,icon,label])=><React.Fragment key={path}>{group&&<small className="nav-group">{group}</small>}<Link className={'nav-item '+(page===path?'active':'')} href={'/penyewa/'+path} onClick={()=>setMenu(false)} aria-current={page===path?'page':undefined}><Icon3D name={icon}/><span>{label}</span></Link></React.Fragment>)}</nav>
    <div className="sidebar-footer"><div className="sidebar-user"><span className="avatar">{user.avatar_url?<img src={user.avatar_url} alt=""/>:user.name.charAt(0)}</span><span><strong>{user.name}</strong><small>Penyewa</small></span></div><Link className="logout" href="/logout" method="post" as="button">Keluar</Link></div>
   </aside>
-  <section className="portal-content"><header className="portal-header"><div><span className="header-crumb">RumahIjo <span>/</span> {links.find(x=>x[1]===page)?.[3]}</span><h1>{page==='dashboard'?<TypingGreeting name={user.name.split(' ')[0]}/>:links.find(x=>x[1]===page)?.[3]}</h1><p>{page==='dashboard'?'Selamat datang kembali di RumahIjo.':'Semua kebutuhan sewamu, dalam satu tempat.'}</p></div><div className="header-tools"><button type="button" className="theme-toggle" onClick={toggleTheme} aria-pressed={isDark} aria-label={isDark?'Aktifkan mode terang':'Aktifkan mode gelap'}>{isDark?<Sun size={15} aria-hidden="true"/>:<Moon size={15} aria-hidden="true"/>}<span>{isDark?'Terang':'Gelap'}</span></button><NotificationMenu portal={portal}/><div className="account"><span className="avatar">{user.avatar_url?<img src={user.avatar_url} alt=""/>:user.name.charAt(0)}</span><span>{user.name}<br/><small>PENYEWA</small></span></div></div></header>{flash?.success&&<div className="notice" role="status">{flash.success}</div>}{flash?.warning&&<div className="notice" role="alert">{flash.warning}</div>}{children}</section>
+  <section className="portal-content"><header className="portal-header"><div><span className="header-crumb">RumahIjo <span>/</span> {links.find(x=>x[1]===page)?.[3]}</span><h1>{page==='dashboard'?<TypingGreeting name={user.name.split(' ')[0]}/>:links.find(x=>x[1]===page)?.[3]}</h1><p>{page==='dashboard'?'Selamat datang kembali di RumahIjo.':'Semua kebutuhan sewamu, dalam satu tempat.'}</p></div><div className="header-tools"><button type="button" className="theme-toggle" onClick={toggleTheme} aria-pressed={isDark} aria-label={isDark?'Aktifkan mode terang':'Aktifkan mode gelap'}>{isDark?<Sun size={15} aria-hidden="true"/>:<Moon size={15} aria-hidden="true"/>}<span>{isDark?'Terang':'Gelap'}</span></button><NotificationMenu portal={portal}/><div className="account"><span className="avatar">{user.avatar_url?<img src={user.avatar_url} alt=""/>:user.name.charAt(0)}</span><span>{user.name}<br/><small>PENYEWA</small></span></div></div></header>{children}</section>
+  <FlashToast flash={flash}/>
  </main>
 }
 function Badge({status}){return <span className={'badge '+status}>{labels[status]||status}</span>}

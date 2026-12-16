@@ -99,7 +99,7 @@ Route::middleware(['auth', EnsureTenant::class, EnsurePasswordChanged::class])->
     Route::put('/pengaturan/password', [TenantPortalController::class, 'password']);
     Route::get('/foto', [TenantPortalController::class, 'avatar']);
     Route::post('/pengaturan/foto', [TenantPortalController::class, 'avatarUpload'])->middleware('throttle:10,1');
-    Route::get('/tiket/{ticket}/lampiran/{message}/{index}', [TenantPortalController::class, 'attachment'])->middleware('signed')->name('tenant.ticket.attachment');
+    Route::get('/tiket/{ticket}/lampiran/{message}/{index}', [TenantPortalController::class, 'attachment'])->whereNumber(['ticket', 'message', 'index'])->middleware('signed')->name('tenant.ticket.attachment');
     Route::patch('/notifikasi/{notification}', [TenantPortalController::class, 'readNotification']);
     Route::get('/pembayaran/gabungan', [TenantPaymentController::class, 'batchShow']);
     Route::post('/pembayaran/gabungan/bukti', [TenantPaymentController::class, 'batchSubmit'])->middleware('throttle:10,1');
@@ -107,8 +107,8 @@ Route::middleware(['auth', EnsureTenant::class, EnsurePasswordChanged::class])->
     Route::get('/pembayaran/{invoice}', [TenantPaymentController::class, 'show'])->whereNumber('invoice');
     Route::post('/pembayaran/{invoice}/bukti', [TenantPaymentController::class, 'submit'])->middleware('throttle:10,1');
     Route::post('/pembayaran/{invoice}/simulasi', [TenantPaymentController::class, 'simulate'])->middleware('throttle:10,1');
-    Route::get('/pembayaran/{invoice}/kuitansi', [TenantPaymentController::class, 'receipt']);
-    Route::get('/berkas/pembayaran/{payment}', [TenantPaymentController::class, 'proof'])->middleware('signed')->name('tenant.payment.proof');
+    Route::get('/pembayaran/{invoice}/kuitansi', [TenantPaymentController::class, 'receipt'])->whereNumber('invoice');
+    Route::get('/berkas/pembayaran/{payment}', [TenantPaymentController::class, 'proof'])->whereNumber('payment')->middleware('signed')->name('tenant.payment.proof');
     Route::post('/agenda', [CalendarEventController::class, 'store'])->middleware('throttle:20,1');
     Route::put('/agenda/{event}', [CalendarEventController::class, 'update'])->whereNumber('event');
     Route::delete('/agenda/{event}', [CalendarEventController::class, 'destroy'])->whereNumber('event');
