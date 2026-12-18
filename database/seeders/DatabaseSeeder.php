@@ -157,6 +157,8 @@ class DatabaseSeeder extends Seeder
         if (isset($userByRoom['102'], $tenancyByRoom['102'])) {
             $this->seedRoom102SampleActivity($userByRoom['102'], $tenancyByRoom['102'], $ownerId, $periodStart, $periodEnd);
         }
+
+        $this->call(ComputerComponentSeeder::class);
     }
 
     private function syncRoomTypesAndRooms(): void
