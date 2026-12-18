@@ -8,6 +8,7 @@ use App\Http\Controllers\Owner\OwnerTenantController;
 use App\Http\Controllers\Owner\OwnerTicketController;
 use App\Http\Controllers\TenantPaymentController;
 use App\Http\Controllers\TenantPortalController;
+use App\Http\Controllers\VisitorChatController;
 use App\Http\Middleware\EnsureOwner;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\EnsureTenant;
@@ -23,6 +24,7 @@ use Inertia\Inertia;
 
 Route::get('/', fn () => Inertia::render('Landing', ['roomTypes' => fn () => DB::table('room_types')->select('name', 'price_monthly', 'facilities')->orderBy('id')->get(), 'availability' => fn () => RoomInventory::availability(), 'loggedIn' => Auth::check(), 'dashboardUrl' => Auth::check() && Auth::user()->role === 'owner' ? '/pemilik/dashboard' : '/penyewa/dashboard']));
 Route::get('/api/kamar/ketersediaan', fn () => response()->json(RoomInventory::availability())->header('Cache-Control', 'no-store'));
+Route::post('/api/chat', [VisitorChatController::class, 'reply'])->middleware('throttle:30,1');
 Route::middleware('guest')->group(function () {
     Route::get('/login', fn () => Inertia::render('Login'))->name('login');
     Route::post('/login', function (Request $request) {

@@ -2,18 +2,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from './Icons3D';
 import RoomArtwork from './RoomArtwork';
 
+const SLIDE_INTERVAL_MS = 5000;
+
 export default function RoomCard({ room, suspended, onOpen, onContact }) {
-  const cardRef = useRef(null);
   const swipeRef = useRef(null);
   const swipedAtRef = useRef(0);
   const [photoIndex, setPhotoIndex] = useState(0);
   const [failedPhotos, setFailedPhotos] = useState([]);
-  const [inView, setInView] = useState(false);
   const [pageHidden, setPageHidden] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(true);
-  const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
-  const [paused, setPaused] = useState(false);
   const photos = room.photos.filter(photo => photo?.src && !failedPhotos.includes(photo.src));
   const activeIndex = photoIndex % (photos.length || 1);
 
@@ -39,32 +35,22 @@ export default function RoomCard({ room, suspended, onOpen, onContact }) {
   }
 
   useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.2 });
-    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const updateMotion = () => setReducedMotion(media.matches);
     const updateVisibility = () => setPageHidden(document.hidden);
-    observer.observe(cardRef.current);
-    updateMotion();
     updateVisibility();
-    media.addEventListener('change', updateMotion);
     document.addEventListener('visibilitychange', updateVisibility);
-    return () => {
-      observer.disconnect();
-      media.removeEventListener('change', updateMotion);
-      document.removeEventListener('visibilitychange', updateVisibility);
-    };
+    return () => document.removeEventListener('visibilitychange', updateVisibility);
   }, []);
 
   useEffect(() => {
-    if (photos.length < 2 || !inView || pageHidden || reducedMotion || suspended || paused || hovered || focused) return;
-    const timer = window.setInterval(() => setPhotoIndex(index => (index + 1) % photos.length), 5000);
+    if (photos.length < 2 || pageHidden || suspended) return;
+    const timer = window.setInterval(() => {
+      setPhotoIndex(index => (index + 1) % photos.length);
+    }, SLIDE_INTERVAL_MS);
     return () => window.clearInterval(timer);
-  }, [photos.length, inView, pageHidden, reducedMotion, suspended, paused, hovered, focused]);
+  }, [photos.length, pageHidden, suspended]);
 
   return (
-    <article ref={cardRef} className="property-card room-property-card" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} onFocusCapture={() => setFocused(true)} onBlurCapture={event => {
-      if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
-    }}>
+    <article className="property-card room-property-card">
       <button type="button" className="property-open" aria-label={`Lihat detail KamarIjoku ${room.type}`} aria-haspopup="dialog" onClick={() => {
         if (Date.now() - swipedAtRef.current < 350) return;
         onOpen(room);
@@ -81,7 +67,6 @@ export default function RoomCard({ room, suspended, onOpen, onContact }) {
             {photos.map((photo, index) => <button type="button" key={photo.src} aria-label={`Tampilkan foto ${index + 1} kamar ${room.type}`} aria-pressed={activeIndex === index} onClick={() => setPhotoIndex(index)}><span/></button>)}
           </div>
           <span className="room-card-photo-count" aria-live="off">{String(activeIndex + 1).padStart(2, '0')} / {String(photos.length).padStart(2, '0')}</span>
-          {!reducedMotion && <button type="button" className="room-card-pause" aria-label={`${paused ? 'Putar' : 'Jeda'} slideshow kamar ${room.type}`} aria-pressed={paused} onClick={() => setPaused(value => !value)}>{paused ? 'Putar' : 'Jeda'}</button>}
         </div>}
       </div>
       <div className="property-info">

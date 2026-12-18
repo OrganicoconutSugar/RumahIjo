@@ -46,7 +46,6 @@ body {
 .hero-copy h1 span,
 .section h2 span,
 .typing-heading .typing-text > span,
-.reveal-heading .reveal-line:nth-child(2) > span,
 .contact-heading .contact-words > span:nth-of-type(4),
 .visual-heading h2 i,
 .room-dialog-header h2 > span {
@@ -86,13 +85,10 @@ body {
 .plan p,
 .availability-head p,
 .contact-copy > p,
-.dialog-description,
-.dialog-utilities p {
+.dialog-description {
   color: var(--ri-ink-secondary);
 }
 
-.hero-bottom small,
-.hero-index em,
 .property-title span,
 .price,
 .plan-num,
@@ -104,7 +100,6 @@ body {
 .contact-item .contact-item-label,
 .contact-form > small,
 .room-hover-meta small,
-.dialog-price > span,
 .request-note > span,
 .dialog-contact-note {
   color: var(--ri-ink-muted);
@@ -118,9 +113,7 @@ body {
 }
 
 .visual-top,
-.visual-bottom,
 .visual-label,
-.visual-number small,
 .tags span,
 .plan:nth-child(2) .plan-num,
 .plan:nth-child(2) p,
@@ -129,10 +122,7 @@ body {
 .menu-intro > p,
 .location-head .section-label,
 .location-head p,
-.footer-bottom,
-.footer-top p,
-.map-note,
-.gallery-navigation small {
+.footer-bottom {
   color: var(--ri-ink-on-sage);
 }
 
@@ -1056,14 +1046,6 @@ body {
   text-wrap: pretty;
 }
 
-.hero-bottom strong {
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.hero-bottom small,
-.hero-index em,
-.visual-number small,
 .contact-form > small,
 .dialog-contact-note,
 .footer-bottom {
@@ -1091,12 +1073,6 @@ body {
 .contact-item .contact-item-label {
   font-size: 11px;
   letter-spacing: .08em;
-}
-
-.visual-bottom {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: .01em;
 }
 
 .tags span,
@@ -1144,10 +1120,7 @@ body {
 
 .room-stats strong,
 .room span,
-.hero-index,
-.visual-number,
-.plan-num,
-.dialog-price strong {
+.plan-num {
   font-variant-numeric: tabular-nums;
 }
 
@@ -1155,34 +1128,9 @@ body {
   letter-spacing: -.03em;
 }
 
-.dialog-price > span,
-.dialog-utilities p,
-.gallery-navigation small,
 .gallery-placeholder > span {
   font-size: 12px;
   line-height: 1.6;
-}
-
-.dialog-price strong {
-  font-family: var(--font-display);
-  font-size: 23px;
-  letter-spacing: -.025em;
-}
-
-.furniture-requests-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px 12px;
-  margin: -4px 0 12px;
-}
-
-.furniture-limit-hint {
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--ri-ink-muted);
 }
 
 .furniture-limit-count {
@@ -1202,16 +1150,6 @@ body {
   color: var(--forest-950);
 }
 
-.furniture-options label.is-disabled {
-  opacity: .52;
-  cursor: not-allowed;
-  background: #f3f6f1;
-}
-
-.furniture-options label.is-disabled input {
-  cursor: not-allowed;
-}
-
 /* Adaptive touch, safe-area, and pointer-type refinements */
 .property-open {
   touch-action: pan-y;
@@ -1227,7 +1165,6 @@ body {
   min-height: 40px;
 }
 
-.gallery-navigation button,
 .dialog-close {
   min-width: 44px;
   min-height: 44px;

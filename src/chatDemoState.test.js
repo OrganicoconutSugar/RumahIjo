@@ -1,22 +1,44 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { maxChatLength, restoreChatMessages } from './chatDemoState.js';
+import { maxChatMessages, restoreLiveConversation } from './chatDemoState.js';
 
-test('chat recovers only valid local messages without imported sender or delivery claims', () => {
-  const value = JSON.stringify([
-    { text: ' Kamar 106 masih kosong? ', createdAt: 1730000000000, role: 'owner', delivered: true },
-    { text: ' ', createdAt: 1 },
-    { text: 'No timestamp' },
-    { text: 'Too long'.repeat(maxChatLength), createdAt: 1 },
-    { text: 'Invalid date', createdAt: -1 },
-    { text: 'Date outside supported range', createdAt: 1e20 },
+test('live conversation restores valid user and assistant turns and filters invalid entries', () => {
+  const raw = JSON.stringify([
+    { role: 'user', text: ' Ada kamar kosong? ', createdAt: 1730000000000 },
+    {
+      role: 'assistant',
+      text: 'Kamar 109 kosong.',
+      createdAt: 1730000001000,
+      actions: [{ label: 'Hubungi via WhatsApp', href: 'https://wa.me/6285117473635', external: true }, null],
+    },
+    { role: 'system', text: 'Should be ignored', createdAt: 1730000002000 },
+    { role: 'user', text: '   ', createdAt: 1730000003000 },
+    { role: 'user', text: 'No timestamp' },
+    { role: 'user', text: 'Invalid date', createdAt: -1 },
     null,
   ]);
-  assert.deepEqual(restoreChatMessages(value), [{ text: 'Kamar 106 masih kosong?', createdAt: 1730000000000 }]);
-  for (const invalid of [null, '{}', 'broken json']) assert.deepEqual(restoreChatMessages(invalid), []);
+
+  assert.deepEqual(restoreLiveConversation(raw), [
+    { role: 'user', text: 'Ada kamar kosong?', createdAt: 1730000000000, actions: [] },
+    {
+      role: 'assistant',
+      text: 'Kamar 109 kosong.',
+      createdAt: 1730000001000,
+      actions: [{ label: 'Hubungi via WhatsApp', href: 'https://wa.me/6285117473635', external: true }],
+    },
+  ]);
+
+  for (const invalid of [null, '{}', 'broken json']) {
+    assert.deepEqual(restoreLiveConversation(invalid), []);
+  }
 });
 
-test('chat retains the latest fifty local messages in their original order', () => {
-  const messages = Array.from({ length: 55 }, (_, index) => ({ text: `Pertanyaan ${index}`, createdAt: index + 1 }));
-  assert.deepEqual(restoreChatMessages(JSON.stringify(messages)), messages.slice(5));
+test('live conversation retains only the latest fifty messages in original order', () => {
+  const messages = Array.from({ length: maxChatMessages + 5 }, (_, index) => ({
+    role: index % 2 === 0 ? 'user' : 'assistant',
+    text: `Pesan ${index}`,
+    createdAt: index + 1,
+    actions: [],
+  }));
+  assert.deepEqual(restoreLiveConversation(JSON.stringify(messages)), messages.slice(5));
 });

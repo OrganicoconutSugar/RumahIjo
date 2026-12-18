@@ -11,10 +11,8 @@
 .room-card-dots span { width: 5px; height: 5px; border-radius: 20px; background: rgba(255,255,255,.5); transition: width .5s cubic-bezier(.4,0,.2,1), background .5s ease; }
 .room-card-dots button[aria-pressed=true] span { width: 18px; background: white; }
 .room-card-photo-count { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
-.room-card-pause { min-height: 40px; padding: 0 8px; border: 0; background: transparent; color: white; font-size: 12px; font-weight: 600; cursor: pointer; }
 @media (pointer: coarse) {
   .room-card-dots button { min-width: 36px; min-height: 44px; }
-  .room-card-pause { min-height: 44px; padding: 0 10px; }
 }
 .room-card-gallery-controls button:focus-visible { outline: 2px solid white; outline-offset: 0; border-radius: 5px; }
 .furniture-section { margin-top: 90px; }
