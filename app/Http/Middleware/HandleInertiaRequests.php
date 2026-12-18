@@ -19,6 +19,7 @@ class HandleInertiaRequests extends Middleware
                 'success' => fn () => $request->session()->get('success'),
                 'warning' => fn () => $request->session()->get('warning'),
                 'temporary_password' => fn () => $request->session()->get('temporary_password'),
+                'simulation_result' => fn () => $request->session()->get('simulation_result'),
             ],
             'portal' => function () use ($request) {
                 $user = $request->user();
@@ -40,6 +41,8 @@ class HandleInertiaRequests extends Middleware
 
                 return [
                     'user' => $user->portalData(),
+                    'notifications' => $user->notifications()->latest()->limit(25)->get(['id', 'data', 'read_at', 'created_at']),
+                    'unread_notifications' => $user->unreadNotifications()->count(),
                     'badges' => [
                         'pending_payments' => Payment::where('status', 'pending')->count(),
                         'active_tickets' => Ticket::whereIn('status', ['open', 'in_progress'])->count(),

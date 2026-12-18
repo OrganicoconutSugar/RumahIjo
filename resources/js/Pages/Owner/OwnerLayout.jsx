@@ -3,6 +3,7 @@ import {Link, router, usePage} from '@inertiajs/react';
 import {Moon, Sun} from 'lucide-react';
 import TypingGreeting from '../TypingGreeting.jsx';
 import FlashToast from '../FlashToast.jsx';
+import NotificationMenu from '../NotificationMenu.jsx';
 import '../portal.css';
 import '../portal-theme.css';
 import './owner.css';
@@ -174,6 +175,7 @@ export default function OwnerLayout({page, title, subtitle, children}) {
                         {isDark ? <Sun size={15} aria-hidden="true"/> : <Moon size={15} aria-hidden="true"/>}
                         <span>{isDark ? 'Terang' : 'Gelap'}</span>
                     </button>
+                    <NotificationMenu portal={owner} readEndpointPrefix="/pemilik/notifikasi"/>
                     <div className="account">
                         <span className="avatar">{user.name?.charAt(0) || 'P'}</span>
                         <span>{user.name}<br/><small>PEMILIK</small></span>

@@ -86,7 +86,10 @@ Route::middleware(['auth', EnsureOwner::class, EnsurePasswordChanged::class])->p
     Route::get('/audit', [OwnerPortalController::class, 'audit']);
     Route::get('/pengaturan', [OwnerPortalController::class, 'settings']);
     Route::patch('/pengaturan/tema', [OwnerPortalController::class, 'theme'])->middleware('throttle:60,1');
+    Route::patch('/pengaturan/notifikasi', [OwnerPortalController::class, 'updateNotifications']);
+    Route::post('/pengaturan/notifikasi/jalankan', [OwnerPortalController::class, 'runRemindersNow'])->middleware('throttle:10,1');
     Route::put('/pengaturan/password', [OwnerPortalController::class, 'password']);
+    Route::patch('/notifikasi/{notification}', [OwnerPortalController::class, 'readNotification']);
 });
 Route::middleware(['auth', EnsureTenant::class, EnsurePasswordChanged::class])->prefix('penyewa')->group(function () {
     Route::get('/berkas/ktp', [TenantPortalController::class, 'ktp'])->middleware('signed')->name('tenant.ktp');

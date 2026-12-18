@@ -25,7 +25,7 @@ class OwnerBillingController extends Controller
         $tenancyContext = DB::table('tenancies')
             ->join('users', 'users.id', '=', 'tenancies.user_id')
             ->join('rooms', 'rooms.id', '=', 'tenancies.room_id')
-            ->select('tenancies.id', 'tenancies.user_id', 'tenancies.status as tenancy_status', 'tenancies.monthly_price', 'tenancies.due_day', 'users.name as tenant_name', 'rooms.number as room_number')
+            ->select('tenancies.id', 'tenancies.user_id', 'tenancies.status as tenancy_status', 'tenancies.monthly_price', 'tenancies.due_day', 'users.name as tenant_name', 'users.phone as tenant_phone', 'rooms.number as room_number')
             ->get()
             ->keyBy('id');
 
@@ -104,6 +104,7 @@ class OwnerBillingController extends Controller
                     'status' => $inv->status,
                     'paid_at' => $inv->paid_at?->format('Y-m-d H:i:s'),
                     'tenant_name' => $ctx?->tenant_name ?? 'Penyewa',
+                    'tenant_phone' => $ctx?->tenant_phone,
                     'room_number' => $ctx?->room_number,
                     'can_edit' => ! $locked,
                 ];

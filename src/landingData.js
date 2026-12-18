@@ -34,8 +34,10 @@ export function getLandingRooms(roomTypes, defaultPhotos = []) {
 export const requestableFurniture = ['Kasur', 'Kipas', 'Gantungan', 'Lemari'];
 export const maxRequestableFurniture = 2;
 
-export function buildRoomInquiry(room, requestedItems = [], note = '') {
-  const intro = `Halo RumahIjo, saya ingin bertanya tentang ${room.name} ${room.type}.`;
+export function buildRoomInquiry(room, requestedItems = [], note = '', selectedRoomNumber = '') {
+  const roomNumber = String(selectedRoomNumber ?? '').trim();
+  const roomSuffix = roomNumber ? ` (Kamar ${roomNumber})` : '';
+  const intro = `Halo RumahIjo, saya ingin bertanya tentang ${room.name} ${room.type}${roomSuffix}.`;
   if (room.type !== 'Isian') return intro;
   const items = requestableFurniture
     .filter(item => requestedItems.includes(item))

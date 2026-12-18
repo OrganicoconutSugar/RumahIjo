@@ -1,6 +1,6 @@
 import React, {useMemo, useState} from 'react';
 import {Head, router, useForm} from '@inertiajs/react';
-import {invoiceTitle, periodLabel} from '../payment-ui.jsx';
+import {buildOwnerWhatsAppReminderUrl, DueCountdownBadge, invoiceTitle, periodLabel} from '../payment-ui.jsx';
 import OwnerLayout, {formatDate, formatDateTime, money, OwnerIcon, StatusBadge} from './OwnerLayout.jsx';
 
 function PendingVerificationCard({payment}) {
@@ -610,11 +610,22 @@ export default function Billing({pendingPayments, invoices, activeTenancies}) {
                                         <strong>{inv.tenant_name}</strong>
                                         {inv.room_number && <div className="owner-inline-note">Kamar {inv.room_number}</div>}
                                     </td>
-                                    <td>{formatDate(inv.due_date)}</td>
+                                    <td>
+                                        <div>{formatDate(inv.due_date)}</div>
+                                        <DueCountdownBadge dueDate={inv.due_date} status={inv.status} className="is-compact"/>
+                                    </td>
                                     <td><strong>{money(inv.amount)}</strong></td>
                                     <td><StatusBadge status={inv.status}/></td>
                                     <td>
                                         {inv.can_edit ? <div className="owner-actions-row" style={{marginTop: 0}}>
+                                            {buildOwnerWhatsAppReminderUrl(inv) && <a
+                                                href={buildOwnerWhatsAppReminderUrl(inv)}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="owner-wa-btn"
+                                            >
+                                                Ingatkan WA
+                                            </a>}
                                             <button type="button" className="secondary-action" style={{padding: '6px 10px', fontSize: 11}} onClick={() => setEditingId(editingId === inv.id ? null : inv.id)}>
                                                 {editingId === inv.id ? 'Tutup' : 'Koreksi'}
                                             </button>

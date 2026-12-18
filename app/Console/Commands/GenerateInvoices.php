@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Services\PortalActivity;
+use App\Services\PortalSettings;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -44,7 +45,9 @@ class GenerateInvoices extends Command
                 });
             }
         }
-        $this->info($created.' tagihan diterbitkan.');
+        $summary = $created.' tagihan diterbitkan.';
+        PortalSettings::recordTaskRun('generate', $summary);
+        $this->info($summary);
 
         return self::SUCCESS;
     }

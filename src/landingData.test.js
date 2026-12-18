@@ -31,6 +31,9 @@ test('custom room inquiries preserve selected furniture up to max 2 items and no
   assert.equal(buildRoomInquiry(room, ['Kasur', 'Kipas', 'Gantungan', 'Lemari']), 'Halo RumahIjo, saya ingin bertanya tentang KamarIjoku Isian.\nPermintaan barang: Kasur, Kipas.');
   assert.equal(buildRoomInquiry(room), 'Halo RumahIjo, saya ingin bertanya tentang KamarIjoku Isian.');
   assert.equal(buildRoomInquiry({ ...room, type: 'Full' }, ['Kasur'], 'Meja'), 'Halo RumahIjo, saya ingin bertanya tentang KamarIjoku Full.');
+  assert.equal(buildRoomInquiry(room, ['Kasur'], 'Meja belajar', '109'), 'Halo RumahIjo, saya ingin bertanya tentang KamarIjoku Isian (Kamar 109).\nPermintaan barang: Kasur.\nPermintaan lainnya: Meja belajar');
+  assert.equal(buildRoomInquiry({ ...room, type: 'Kosongan' }, [], '', '108'), 'Halo RumahIjo, saya ingin bertanya tentang KamarIjoku Kosongan (Kamar 108).');
+  assert.equal(buildRoomInquiry({ ...room, type: 'Full' }, [], '', '   '), 'Halo RumahIjo, saya ingin bertanya tentang KamarIjoku Full.');
 });
 
 test('the gallery keeps four ordered photo slots, including unavailable photos', () => {

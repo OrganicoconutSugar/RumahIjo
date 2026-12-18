@@ -2,12 +2,17 @@
 
 namespace App\Http\Controllers\Owner;
 
+use App\Console\Commands\RemindInvoices;
+use App\Console\Commands\SendOwnerBillingDigest;
 use App\Http\Controllers\Controller;
+use App\Models\Invoice;
 use App\Models\Payment;
 use App\Services\PortalActivity;
+use App\Services\PortalSettings;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
@@ -191,7 +196,80 @@ class OwnerPortalController extends Controller
     {
         return Inertia::render('Owner/Settings', [
             'user' => $request->user()->portalData(),
+            'reminderSettings' => PortalSettings::reminderConfig(),
+            'schedulerStatus' => PortalSettings::schedulerStatus(),
+            'mailDriver' => (string) config('mail.default', 'log'),
+            'ownerEmailNotifications' => (bool) $request->user()->email_invoice_notifications,
         ]);
+    }
+
+    public function updateNotifications(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'reminder_enabled' => 'required|boolean',
+            'owner_digest_enabled' => 'required|boolean',
+            'email_invoice_notifications' => 'required|boolean',
+            'reminder_time' => ['required', 'regex:/^([01]\d|2[0-3]):[0-5]\d$/'],
+            'reminder_days_before' => 'present|array|max:15',
+            'reminder_days_before.*' => 'integer|min:0|max:30',
+            'overdue_reminder_days' => 'present|array|max:15',
+            'overdue_reminder_days.*' => 'integer|min:1|max:60',
+        ]);
+
+        DB::transaction(function () use ($request, $data): void {
+            PortalSettings::saveReminderConfig($data);
+            $request->user()->forceFill([
+                'email_invoice_notifications' => (bool) $data['email_invoice_notifications'],
+            ])->save();
+            PortalActivity::audit(
+                $request->user()->id,
+                'settings.notifications_updated',
+                'setting',
+                1,
+                ['reminder_enabled', 'owner_digest_enabled', 'email_invoice_notifications', 'reminder_time', 'reminder_days_before', 'overdue_reminder_days']
+            );
+        });
+
+        return back()->with('success', 'Pengaturan notifikasi & jadwal cron berhasil disimpan.');
+    }
+
+    public function runRemindersNow(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'mode' => 'nullable|in:send,dry_run',
+        ]);
+        $mode = $data['mode'] ?? 'send';
+
+        if ($mode === 'dry_run') {
+            $overdueToMark = Invoice::where('status', 'unpaid')->whereDate('due_date', '<', today())->count();
+            $reminders = RemindInvoices::collectReminders();
+            $digest = SendOwnerBillingDigest::preview($request->user()->id);
+
+            return back()
+                ->with('success', 'Simulasi selesai diperiksa — tidak ada notifikasi yang dikirim.')
+                ->with('simulation_result', [
+                    'checked_at' => now()->toIso8601String(),
+                    'overdue_to_mark' => $overdueToMark,
+                    'reminders' => $reminders,
+                    'owner_digest' => $digest,
+                ]);
+        }
+
+        Artisan::call('invoices:mark-overdue');
+        Artisan::call('invoices:remind', ['--force' => true]);
+        Artisan::call('invoices:owner-digest', ['--force' => true]);
+
+        PortalActivity::audit($request->user()->id, 'billing.reminders_run_manually', 'setting', 1, ['mark_overdue', 'remind', 'owner_digest']);
+
+        return back()->with('success', 'Pengecekan jatuh tempo dan pengingat berhasil dijalankan.');
+    }
+
+    public function readNotification(Request $request, string $notification): RedirectResponse
+    {
+        $item = $request->user()->notifications()->where('id', $notification)->firstOrFail();
+        $item->markAsRead();
+
+        return back();
     }
 
     public function theme(Request $request): RedirectResponse

@@ -1,4 +1,6 @@
 import React from 'react';
+import {buildOwnerWhatsAppReminderUrl, daysUntilDue, dueCountdown} from './due-countdown.js';
+export {buildOwnerWhatsAppReminderUrl, daysUntilDue, dueCountdown};
 export const money = value => 'Rp'+Number(value||0).toLocaleString('id-ID');
 export const dateLabel = value => value ? new Date(value.slice(0,10)+'T12:00:00Z').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}) : '—';
 export const periodLabel = value => value ? new Date(value.slice(0,10)+'T12:00:00Z').toLocaleDateString('id-ID',{month:'long',year:'numeric',timeZone:'UTC'}) : '—';
@@ -15,3 +17,11 @@ export function invoiceTitle(invoice) {
 }
 export function PaymentIcon({kind='tagihan',className=''}) {return <span className={`icon-3d icon-${kind} ${className}`} aria-hidden="true"/>;}
 export function PaymentStatus({status}) {return <span className={'pay-status '+status}><i/>{statusLabels[status]||status}</span>;}
+export function DueCountdownBadge({dueDate, status, className = ''}) {
+    const info = dueCountdown(dueDate, status);
+    if (!info) {
+        return null;
+    }
+
+    return <span className={`due-countdown-pill is-${info.tone} ${className}`.trim()}>{info.text}</span>;
+}

@@ -1,7 +1,7 @@
 import React, {useMemo, useState} from 'react';
 import {Link} from '@inertiajs/react';
 import UtilityUsageChart, {utilityBreakdown} from './UtilityUsageChart.jsx';
-import {dateLabel, invoiceTitle, money, PaymentIcon, PaymentStatus, periodLabel} from './payment-ui.jsx';
+import {dateLabel, DueCountdownBadge, invoiceTitle, money, PaymentIcon, PaymentStatus, periodLabel} from './payment-ui.jsx';
 import './payments.css';
 
 const filters = [
@@ -39,7 +39,10 @@ function InvoiceRow({invoice, selectable, checked, onToggle}) {
                 {details.length > 0 && <small>{details.join(' · ')}</small>}
             </div>
         </div>
-        <span className="invoice-row-date">{dateLabel(invoice.due_date)}</span>
+        <span className="invoice-row-date">
+            {dateLabel(invoice.due_date)}
+            <DueCountdownBadge dueDate={invoice.due_date} status={invoice.status} className="is-compact"/>
+        </span>
         <strong className="invoice-row-amount">{money(invoice.amount)}</strong>
         <PaymentStatus status={invoice.status}/>
     </>;
@@ -161,6 +164,9 @@ export default function TenantPayments({invoices}) {
                                 : next
                                     ? <PaymentStatus status={next.status}/>
                                     : <PaymentStatus status="paid"/>}
+                            {canBatch
+                                ? <DueCountdownBadge dueDate={payable[0].due_date} status={payable[0].status}/>
+                                : next && <DueCountdownBadge dueDate={next.due_date} status={next.status}/>}
                         </div>
                         <p className="finance-focus-sub">
                             {canBatch
