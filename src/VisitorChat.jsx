@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowUp, ArrowUpRight, MessageSquareText, RotateCcw, X as CloseIcon } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, RotateCcw, X as CloseIcon } from 'lucide-react';
 import { MessageCircle } from './Icons3D';
 import brandLogo from './assets/rumahijo-brand-logo.png';
 import { liveChatSessionKey, maxChatLength, maxChatMessages, restoreLiveConversation } from './chatDemoState';
@@ -324,7 +324,6 @@ export default function VisitorChat({ suspended = false }) {
           <MessageCircle size={36}/>
         )}
         <span>{open ? 'Tutup' : 'Chat RumahIjo'}</span>
-        {!open && <MessageSquareText size={15} className="vc-launcher-badge" aria-hidden="true"/>}
       </button>
     </aside>,
     document.body,

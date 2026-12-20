@@ -88,10 +88,6 @@
   font-weight: 700;
 }
 
-.visitor-chat-launcher .vc-launcher-badge {
-  opacity: .75;
-}
-
 .visitor-chat-launcher.is-open {
   min-height: 46px;
   padding: 8px 16px;
