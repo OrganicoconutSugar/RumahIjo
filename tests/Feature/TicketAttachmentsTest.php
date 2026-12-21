@@ -55,4 +55,34 @@ class TicketAttachmentsTest extends TestCase
         $this->get(URL::temporarySignedRoute('tenant.ticket.attachment', now()->addMinutes(5), ['ticket' => $ticket->id, 'message' => $message->id, 'index' => 5]))->assertNotFound();
         $this->get(URL::temporarySignedRoute('tenant.ticket.attachment', now()->addMinutes(5), ['ticket' => $otherTicket->id, 'message' => $message->id, 'index' => 0]))->assertNotFound();
     }
+
+    public function test_tenant_can_attach_photos_when_creating_a_new_ticket(): void
+    {
+        Storage::fake('local');
+        $user = User::factory()->create(['role' => 'tenant'])->refresh();
+
+        $response = $this->actingAs($user)->post('/penyewa/tiket', [
+            'subject' => 'Keran kamar mandi bocor',
+            'category' => 'Fasilitas',
+            'priority' => 'tinggi',
+            'body' => 'Berikut foto bukti keran bocor.',
+            'attachments' => [
+                UploadedFile::fake()->image('keran.jpg', 800, 600),
+                UploadedFile::fake()->image('lantai.webp', 800, 600),
+            ],
+        ]);
+
+        $ticket = Ticket::where('user_id', $user->id)->firstOrFail();
+        $response->assertRedirect('/penyewa/tiket/'.$ticket->id);
+
+        $message = TicketMessage::where('ticket_id', $ticket->id)->firstOrFail();
+        $this->assertCount(2, $message->attachments);
+        foreach ($message->attachments as $path) {
+            Storage::disk('local')->assertExists($path);
+        }
+
+        $this->actingAs($user)
+            ->get(URL::temporarySignedRoute('tenant.ticket.attachment', now()->addMinutes(5), ['ticket' => $ticket->id, 'message' => $message->id, 'index' => 0]))
+            ->assertOk();
+    }
 }

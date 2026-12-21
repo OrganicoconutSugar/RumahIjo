@@ -151,13 +151,41 @@ class TenantPortalController extends Controller
 
     public function createTicket(Request $request)
     {
-        $data = $request->validate(['subject' => 'required|string|max:150', 'category' => 'required|in:Fasilitas,Pembayaran,Kebersihan,Perpanjangan,Lainnya', 'priority' => 'required|in:normal,tinggi', 'body' => 'required|string|max:5000']);
-        $ticket = DB::transaction(function () use ($request, $data) {
-            $ticket = Ticket::create(['user_id' => $request->user()->id, 'subject' => $data['subject'], 'category' => $data['category'], 'priority' => $data['priority'], 'status' => 'open', 'last_message_at' => now()]);
-            TicketMessage::create(['ticket_id' => $ticket->id, 'sender_id' => $request->user()->id, 'body' => $data['body']]);
+        $data = $request->validate([
+            'subject' => 'required|string|max:150',
+            'category' => 'required|in:Fasilitas,Pembayaran,Kebersihan,Perpanjangan,Lainnya',
+            'priority' => 'required|in:normal,tinggi',
+            'body' => 'required|string|max:5000',
+            'attachments' => 'nullable|array|max:3',
+            'attachments.*' => 'image|mimes:jpg,jpeg,png,webp|max:5120',
+        ]);
+        $paths = [];
+        try {
+            $ticket = DB::transaction(function () use ($request, $data, &$paths) {
+                foreach ($request->file('attachments', []) as $file) {
+                    $paths[] = $file->store('ticket-attachments', 'local');
+                }
+                $ticket = Ticket::create([
+                    'user_id' => $request->user()->id,
+                    'subject' => $data['subject'],
+                    'category' => $data['category'],
+                    'priority' => $data['priority'],
+                    'status' => 'open',
+                    'last_message_at' => now(),
+                ]);
+                TicketMessage::create([
+                    'ticket_id' => $ticket->id,
+                    'sender_id' => $request->user()->id,
+                    'body' => $data['body'],
+                    'attachments' => $paths,
+                ]);
 
-            return $ticket;
-        });
+                return $ticket;
+            });
+        } catch (\Throwable $e) {
+            Storage::disk('local')->delete($paths);
+            throw $e;
+        }
 
         return redirect('/penyewa/tiket/'.$ticket->id);
     }
@@ -165,7 +193,7 @@ class TenantPortalController extends Controller
     public function message(Request $request, Ticket $ticket)
     {
         Gate::authorize('update', $ticket);
-        $request->validate(['body' => 'required_without:attachments|nullable|string|max:5000', 'attachments' => 'nullable|array|max:3', 'attachments.*' => 'image|mimes:jpg,jpeg,png|max:2048']);
+        $request->validate(['body' => 'required_without:attachments|nullable|string|max:5000', 'attachments' => 'nullable|array|max:3', 'attachments.*' => 'image|mimes:jpg,jpeg,png,webp|max:5120']);
         $paths = [];
         try {
             DB::transaction(function () use ($request, $ticket, &$paths) {

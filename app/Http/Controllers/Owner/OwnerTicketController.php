@@ -119,7 +119,7 @@ class OwnerTicketController extends Controller
         $request->validate([
             'body' => 'required_without:attachments|nullable|string|max:5000',
             'attachments' => 'nullable|array|max:3',
-            'attachments.*' => 'image|mimes:jpg,jpeg,png|max:2048',
+            'attachments.*' => 'image|mimes:jpg,jpeg,png,webp|max:5120',
         ]);
 
         $paths = [];

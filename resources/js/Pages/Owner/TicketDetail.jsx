@@ -1,6 +1,7 @@
 import React from 'react';
 import {Head, Link, router, useForm, usePoll} from '@inertiajs/react';
 import OwnerLayout, {StatusBadge, statusLabels} from './OwnerLayout.jsx';
+import TicketAttachmentPicker from '../TicketAttachmentPicker.jsx';
 
 const statusOptions = [
     ['open', 'Terbuka'],
@@ -87,10 +88,12 @@ export default function TicketDetail({ticket, tenant, messages}) {
                         {form.processing ? 'Mengirim…' : 'Kirim'}
                     </button>
                 </div>
-                <label className="field">
-                    Lampiran gambar (opsional · maks 3 berkas, masing-masing 2 MB)
-                    <input type="file" accept="image/jpeg,image/png" multiple onChange={e => form.setData('attachments', Array.from(e.target.files))}/>
-                </label>
+                <TicketAttachmentPicker
+                    files={form.data.attachments}
+                    onChange={files => form.setData('attachments', files)}
+                    label="Lampiran gambar (opsional · maks. 3 foto)"
+                    disabled={form.processing}
+                />
                 {Object.values(form.errors).map((err, i) => <p className="error" role="alert" key={i}>{err}</p>)}
             </form>
         </section>
