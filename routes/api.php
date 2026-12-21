@@ -1,7 +1,5 @@
 <?php
 
-use App\Http\Controllers\Api\ComputerComponentController;
-use App\Http\Controllers\Api\SanctumAuthController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\OwnerAnnouncementController;
 use App\Http\Controllers\Api\V1\OwnerBillingController;
@@ -18,35 +16,6 @@ use App\Http\Controllers\VisitorChatController;
 use App\Http\Middleware\EnsureOwner;
 use App\Http\Middleware\EnsureTenant;
 use Illuminate\Support\Facades\Route;
-
-// REST API & Laravel Sanctum — Katalog Komponen Komputer (nonaktif di produksi)
-if (app()->environment('local', 'testing')) {
-    Route::post('/register', [SanctumAuthController::class, 'register'])->middleware('throttle:10,1')->name('api.register');
-    Route::post('/login', [SanctumAuthController::class, 'login'])->middleware('throttle:10,1')->name('api.login');
-
-    Route::get('/computer-components', [ComputerComponentController::class, 'index'])
-        ->name('api.computer-components.index');
-    Route::get('/computer-components/{computerComponent}', [ComputerComponentController::class, 'show'])
-        ->whereNumber('computerComponent')
-        ->name('api.computer-components.show');
-
-    Route::middleware('auth:sanctum')->group(function (): void {
-        Route::get('/profile', [SanctumAuthController::class, 'profile'])->name('api.profile');
-        Route::post('/logout', [SanctumAuthController::class, 'logout'])->name('api.logout');
-
-        Route::post('/computer-components', [ComputerComponentController::class, 'store'])
-            ->name('api.computer-components.store');
-        Route::put('/computer-components/{computerComponent}', [ComputerComponentController::class, 'update'])
-            ->whereNumber('computerComponent')
-            ->name('api.computer-components.update');
-        Route::patch('/computer-components/{computerComponent}', [ComputerComponentController::class, 'update'])
-            ->whereNumber('computerComponent')
-            ->name('api.computer-components.patch');
-        Route::delete('/computer-components/{computerComponent}', [ComputerComponentController::class, 'destroy'])
-            ->whereNumber('computerComponent')
-            ->name('api.computer-components.destroy');
-    });
-}
 
 Route::prefix('v1')->name('api.v1.')->group(function (): void {
     // Public endpoints
