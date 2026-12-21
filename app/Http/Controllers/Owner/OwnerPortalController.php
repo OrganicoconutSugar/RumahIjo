@@ -23,15 +23,21 @@ class OwnerPortalController extends Controller
 {
     public function dashboard(): Response
     {
-        $roomStats = DB::table('rooms')
+        $rooms = DB::table('rooms')
             ->where('is_active', true)
-            ->selectRaw("
-                count(*) as total,
-                sum(case when status = 'occupied' then 1 else 0 end) as occupied,
-                sum(case when status = 'available' then 1 else 0 end) as available,
-                sum(case when status = 'maintenance' then 1 else 0 end) as maintenance
-            ")
-            ->first();
+            ->orderBy('floor')
+            ->orderBy('number')
+            ->get(['floor', 'number', 'status']);
+        $roomCounts = $rooms->countBy('status');
+
+        $overdueInvoices = DB::table('invoices')
+            ->join('tenancies', 'tenancies.id', '=', 'invoices.tenancy_id')
+            ->join('rooms', 'rooms.id', '=', 'tenancies.room_id')
+            ->where('invoices.status', 'overdue')
+            ->orderBy('invoices.due_date')
+            ->orderBy('invoices.id')
+            ->limit(3)
+            ->get(['invoices.id', 'invoices.type', 'invoices.amount', 'invoices.due_date', 'rooms.number as room_number']);
 
         $invoiceStats = DB::table('invoices')
             ->whereIn('status', ['unpaid', 'overdue', 'pending'])
@@ -82,25 +88,15 @@ class OwnerPortalController extends Controller
         $recentAudits = DB::table('audit_logs')
             ->leftJoin('users', 'users.id', '=', 'audit_logs.actor_id')
             ->orderByDesc('audit_logs.id')
-            ->limit(8)
-            ->select('audit_logs.*', 'users.name as actor_name')
-            ->get()
-            ->map(fn (object $log): array => [
-                'id' => (int) $log->id,
-                'action' => $log->action,
-                'subject_type' => $log->subject_type,
-                'subject_id' => (int) $log->subject_id,
-                'actor_name' => $log->actor_name ?? 'Sistem',
-                'changed_fields' => json_decode($log->changed_fields ?? '[]', true) ?: [],
-                'created_at' => $log->created_at,
-            ]);
+            ->limit(5)
+            ->get(['audit_logs.id', 'audit_logs.action', 'audit_logs.created_at', 'users.name as actor_name']);
 
         return Inertia::render('Owner/Dashboard', [
             'metrics' => [
-                'rooms_total' => (int) ($roomStats->total ?? 0),
-                'rooms_occupied' => (int) ($roomStats->occupied ?? 0),
-                'rooms_available' => (int) ($roomStats->available ?? 0),
-                'rooms_maintenance' => (int) ($roomStats->maintenance ?? 0),
+                'rooms_total' => $rooms->count(),
+                'rooms_occupied' => $roomCounts['occupied'] ?? 0,
+                'rooms_available' => $roomCounts['available'] ?? 0,
+                'rooms_maintenance' => $roomCounts['maintenance'] ?? 0,
                 'pending_payments_count' => Payment::where('status', 'pending')->count(),
                 'pending_payments_total' => (int) Payment::where('status', 'pending')->sum('gross_amount'),
                 'outstanding_count' => (int) ($invoiceStats->count ?? 0),
@@ -108,6 +104,8 @@ class OwnerPortalController extends Controller
                 'overdue_count' => (int) ($invoiceStats->overdue_count ?? 0),
                 'active_tickets_count' => DB::table('tickets')->whereIn('status', ['open', 'in_progress'])->count(),
             ],
+            'rooms' => $rooms,
+            'overdueInvoices' => $overdueInvoices,
             'pendingPayments' => $pendingPayments,
             'recentTickets' => $recentTickets,
             'recentAudits' => $recentAudits,

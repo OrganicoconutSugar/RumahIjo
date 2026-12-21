@@ -2,14 +2,15 @@ import React, {useMemo, useState} from 'react';
 import {Link} from '@inertiajs/react';
 import UtilityUsageChart, {utilityBreakdown} from './UtilityUsageChart.jsx';
 import {dateLabel, DueCountdownBadge, invoiceTitle, money, PaymentIcon, PaymentStatus, periodLabel} from './payment-ui.jsx';
+import {StatusFilters, PanelTitle, PortalSummary} from './PortalUI.jsx';
 import './payments.css';
 
 const filters = [
     ['all', 'Semua'],
+    ['overdue', 'Terlambat'],
     ['unpaid', 'Belum dibayar'],
     ['pending', 'Verifikasi'],
     ['paid', 'Lunas'],
-    ['overdue', 'Terlambat'],
 ];
 
 function InvoiceRow({invoice, selectable, checked, onToggle}) {
@@ -32,10 +33,9 @@ function InvoiceRow({invoice, selectable, checked, onToggle}) {
     const isPayable = ['unpaid', 'overdue'].includes(invoice.status);
     const linkContent = <>
         <div className="invoice-row-title">
-            <span className="invoice-row-icon"><PaymentIcon/></span>
             <div>
                 <strong>{invoiceTitle(invoice)}</strong>
-                <span>{periodLabel(invoice.period_start)} <em>· {invoice.number}</em></span>
+                <span>{periodLabel(invoice.period_start)} <em>{invoice.number}</em></span>
                 {details.length > 0 && <small>{details.join(' · ')}</small>}
             </div>
         </div>
@@ -68,7 +68,7 @@ function InvoiceRow({invoice, selectable, checked, onToggle}) {
 export default function TenantPayments({invoices}) {
     const [filter, setFilter] = useState('all');
     const [query, setQuery] = useState('');
-    const outstanding = useMemo(() => invoices.filter(invoice => ['unpaid', 'pending', 'overdue'].includes(invoice.status)), [invoices]);
+    const pending = useMemo(() => invoices.filter(invoice => invoice.status === 'pending').sort((a, b) => a.due_date.localeCompare(b.due_date)), [invoices]);
     const payable = useMemo(() => invoices.filter(invoice => ['unpaid', 'overdue'].includes(invoice.status)).sort((a, b) => a.due_date.localeCompare(b.due_date)), [invoices]);
     const overdue = useMemo(() => payable.filter(invoice => invoice.status === 'overdue'), [payable]);
     const currentUnpaid = useMemo(() => payable.filter(invoice => invoice.status === 'unpaid'), [payable]);
@@ -82,8 +82,7 @@ export default function TenantPayments({invoices}) {
     const selectedInvoices = useMemo(() => payable.filter(invoice => activeSelectedIds.includes(invoice.id)), [payable, activeSelectedIds]);
     const selectedTotal = useMemo(() => selectedInvoices.reduce((sum, invoice) => sum + Number(invoice.amount || 0), 0), [selectedInvoices]);
     const payableTotal = useMemo(() => payable.reduce((sum, invoice) => sum + Number(invoice.amount || 0), 0), [payable]);
-    const next = [...outstanding].sort((a, b) => a.due_date.localeCompare(b.due_date))[0];
-    const paid = invoices.filter(invoice => invoice.status === 'paid');
+    const next = payable[0] || pending[0];
     const list = useMemo(() => invoices.filter(invoice => (
         filter === 'all' || invoice.status === filter
     ) && `${invoice.number} ${periodLabel(invoice.period_start)} ${invoiceTitle(invoice)} ${Number(invoice.late_fee_amount || 0) > 0 ? 'denda tunggakan' : ''} ${invoice.type === 'rent' ? 'sewa kamar bulanan air listrik utilitas' : invoice.type === 'water' ? 'tagihan air tunggakan' : 'deposit'}`.toLowerCase().includes(query.toLowerCase().trim())), [invoices, filter, query]);
@@ -151,100 +150,40 @@ export default function TenantPayments({invoices}) {
         return [];
     }, [canBatch, overdue, overdueTotal, overdueLateFee, currentUnpaid, currentUnpaidTotal, payable, next]);
 
-    return <div className="payments-page">
-        <div className="finance-overview">
-            <section className="finance-focus">
-                <div className="finance-focus-top">
-                    <div>
-                        <span className="pay-eyebrow">{next ? 'TAGIHAN YANG PERLU DIPERHATIKAN' : 'PEMBAYARAN SEWAMU'}</span>
-                        <div className="finance-focus-headline">
-                            <h2>{canBatch ? money(payableTotal) : (next ? money(next.amount) : 'Semua sudah beres.')}</h2>
-                            {canBatch
-                                ? <PaymentStatus status={overdue.length ? 'overdue' : 'unpaid'}/>
-                                : next
-                                    ? <PaymentStatus status={next.status}/>
-                                    : <PaymentStatus status="paid"/>}
-                            {canBatch
-                                ? <DueCountdownBadge dueDate={payable[0].due_date} status={payable[0].status}/>
-                                : next && <DueCountdownBadge dueDate={next.due_date} status={next.status}/>}
-                        </div>
-                        <p className="finance-focus-sub">
-                            {canBatch
-                                ? `${payable.length} tagihan belum lunas · paling awal jatuh tempo ${dateLabel(payable[0].due_date)}`
-                                : next
-                                    ? `${invoiceTitle(next)} · ${periodLabel(next.period_start)} · jatuh tempo ${dateLabel(next.due_date)}`
-                                    : 'Tidak ada tagihan yang belum lunas saat ini.'}
-                        </p>
-                    </div>
-                    <PaymentIcon kind="pembayaran"/>
-                </div>
+    const action = canBatch
+        ? <Link href={allPayableHref} className="primary-action">Bayar semua</Link>
+        : next && <Link href={`/penyewa/pembayaran/${next.id}`} className="primary-action">
+            {next.status === 'pending' ? 'Lihat status' : 'Bayar tagihan'}
+        </Link>;
 
-                {focusCells.length > 0 && <div className="finance-focus-strip" role="list" aria-label="Ringkasan komponen tagihan">
-                    {focusCells.map(cell => <div key={cell.label} className={`finance-focus-cell is-${cell.tone}`} role="listitem">
-                        <span>{cell.label}</span>
-                        <strong>{money(cell.amount)}</strong>
-                        <small>{cell.meta}</small>
-                    </div>)}
-                </div>}
-
-                <div className="finance-focus-bottom">
-                    {canBatch ? <>
-                        {overdue.length > 0 && currentUnpaid.length > 0
-                            ? <Link href={overdueHref} className="finance-secondary-link">Bayar tunggakan saja ({money(overdueTotal)})</Link>
-                            : <span className="pay-muted">1 kali scan QRIS untuk semua tagihan</span>}
-                        <Link href={allPayableHref} className="pay-button">Bayar semua sekaligus</Link>
-                    </> : next ? <>
-                        <span className="pay-muted">Jatuh tempo {dateLabel(next.due_date)}</span>
-                        <Link href={`/penyewa/pembayaran/${next.id}`} className="pay-button">{next.status === 'pending' ? 'Lihat status' : 'Lihat & bayar'}</Link>
-                    </> : <span className="pay-muted">Semua tagihan sudah terbayar.</span>}
-                </div>
-            </section>
-            <section className="finance-guide">
-                <span className="pay-eyebrow">BAYAR DENGAN QRIS</span>
-                <h2>Tiga langkah, lebih tenang.</h2>
-                <ol>
-                    <li><span>1</span><div><strong>Pilih tagihan & cek rincian</strong><p>Bisa bayar satuan atau centang beberapa tagihan untuk dibayar sekaligus.</p></div></li>
-                    <li><span>2</span><div><strong>Bayar & kirim 1 bukti</strong><p>Pindai QRIS dengan nominal otomatis, lalu unggah bukti pembayaran.</p></div></li>
-                    <li><span>3</span><div><strong>Tunggu verifikasi</strong><p>Semua tagihan terpilih otomatis lunas setelah disetujui pemilik.</p></div></li>
-                </ol>
-            </section>
+    return <div className="payments-page page-stack">
+        <div className="payment-summary">
+            <PortalSummary icon="pembayaran" action={action} title={next ? <>
+                {money(canBatch ? payableTotal : next.amount)}
+                <PaymentStatus status={canBatch ? (overdue.length ? 'overdue' : 'unpaid') : next.status}/>
+            </> : 'Tidak ada tagihan aktif'}>
+                {next && <p>{canBatch
+                    ? `${payable.length} tagihan · jatuh tempo terdekat ${dateLabel(next.due_date)}`
+                    : `${invoiceTitle(next)} · ${periodLabel(next.period_start)} · jatuh tempo ${dateLabel(next.due_date)}`}</p>}
+                {pending.length > 0 && (payable.length > 0 || pending.length > 1) && <p>{pending.length} tagihan menunggu verifikasi · {money(pending.reduce((sum, inv) => sum + Number(inv.amount), 0))}</p>}
+                {overdue.length > 0 && currentUnpaid.length > 0 &&
+                    <Link href={overdueHref} className="row-link">Bayar tunggakan saja ({money(overdueTotal)})</Link>}
+            </PortalSummary>
+            {focusCells.length > 0 && <dl className="cost-lines" aria-label="Rincian biaya">
+                {focusCells.map(cell => <div key={cell.label}>
+                    <dt>{cell.label} <span>{cell.meta}</span></dt>
+                    <dd>{money(cell.amount)}</dd>
+                </div>)}
+            </dl>}
         </div>
 
-        <UtilityUsageChart invoices={invoices}/>
-
-        <div className="finance-totals" aria-label="Ringkasan status tagihan">
-            <article className="finance-total-card outstanding">
-                <PaymentIcon kind="tagihan" className="finance-total-icon"/>
-                <div>
-                    <span>Belum lunas</span>
-                    <strong>{money(outstanding.reduce((sum, invoice) => sum + Number(invoice.amount), 0))}</strong>
-                    <small>{outstanding.length} tagihan perlu diperhatikan</small>
-                </div>
-            </article>
-            <article className="finance-total-card pending">
-                <PaymentIcon kind="kalender" className="finance-total-icon"/>
-                <div>
-                    <span>Menunggu verifikasi</span>
-                    <strong>{invoices.filter(invoice => invoice.status === 'pending').length}<em> tagihan</em></strong>
-                    <small>Bukti sedang diperiksa</small>
-                </div>
-            </article>
-            <article className="finance-total-card paid">
-                <PaymentIcon kind="dashboard" className="finance-total-icon"/>
-                <div>
-                    <span>Tagihan lunas</span>
-                    <strong>{paid.length}<em> tagihan</em></strong>
-                    <small>Dari seluruh riwayat</small>
-                </div>
-            </article>
-        </div>
-
-        <section className="finance-history">
-            <div className="finance-history-heading">
-                <div><span className="pay-eyebrow">CATATAN SEWAMU</span><h2>Tagihan & riwayat</h2></div>
-                <label className="pay-search"><span className="sr-only">Cari nomor atau periode tagihan</span><input type="search" placeholder="Cari nomor / periode…" value={query} onChange={event => setQuery(event.target.value)}/></label>
+        <section className="panel finance-history">
+            <div className="panel-heading">
+                <PanelTitle icon="tagihan">Tagihan & riwayat</PanelTitle>
+                <input className="owner-search" aria-label="Cari tagihan" type="search" placeholder="Cari nomor atau periode…"
+                    value={query} onChange={event => setQuery(event.target.value)}/>
             </div>
-            <div className="pay-filters" aria-label="Filter status tagihan">{filters.map(([value, label]) => <button type="button" key={value} aria-pressed={filter === value} className={filter === value ? 'selected' : ''} onClick={() => setFilter(value)}>{label}<span>{invoices.filter(invoice => value === 'all' || invoice.status === value).length}</span></button>)}</div>
+            <StatusFilters label="Filter status tagihan" items={invoices} options={filters} value={filter} onChange={setFilter}/>
 
             {canBatch && <div className="batch-toolbar" role="region" aria-label="Pilihan pembayaran sekaligus">
                 <div className="batch-presets">
@@ -280,7 +219,7 @@ export default function TenantPayments({invoices}) {
 
             <div className={`invoice-table-head ${canBatch ? 'has-select' : ''}`}>
                 {canBatch && <span className="invoice-head-check" aria-hidden="true"/>}
-                <span>TAGIHAN</span><span>JATUH TEMPO</span><span>NOMINAL</span><span>STATUS</span>
+                <span>Tagihan</span><span>Jatuh tempo</span><span>Total</span><span>Status</span>
             </div>
             {list.map(invoice => <InvoiceRow
                 invoice={invoice}
@@ -291,5 +230,6 @@ export default function TenantPayments({invoices}) {
             />)}
             {!list.length && <div className="payment-empty"><PaymentIcon/><h3>{query ? 'Tidak ada tagihan yang cocok' : 'Belum ada tagihan di sini'}</h3><p>{query ? 'Coba nomor atau periode lain.' : 'Pilih status lain untuk melihat riwayatmu.'}</p><button type="button" className="pay-text-button" onClick={() => { setQuery(''); setFilter('all'); }}>Tampilkan semua tagihan</button></div>}
         </section>
+        <UtilityUsageChart invoices={invoices}/>
     </div>;
 }

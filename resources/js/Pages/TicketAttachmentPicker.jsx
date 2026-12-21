@@ -55,7 +55,7 @@ async function prepareImageFile(file) {
 export default function TicketAttachmentPicker({
     files = [],
     onChange,
-    label = 'Lampiran foto bukti (opsional · maks. 3 foto)',
+    label = 'Foto (opsional)',
     disabled = false,
 }) {
     const inputRef = useRef(null);
@@ -156,10 +156,10 @@ export default function TicketAttachmentPicker({
                                 ? 'Batas 3 foto tercapai'
                                 : files.length > 0
                                     ? 'Tambah foto lagi'
-                                    : 'Pilih foto bukti'}
+                                    : 'Pilih foto'}
                     </span>
                 </button>
-                <span className="ticket-upload-hint">JPG, PNG, WEBP · maks. 5 MB/foto (foto besar dikompres otomatis)</span>
+                <span className="ticket-upload-hint">Maksimal 3 foto JPG, PNG atau WebP, 5 MB per foto.</span>
             </div>
 
             {previews.length > 0 && (

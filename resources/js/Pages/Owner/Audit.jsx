@@ -1,6 +1,8 @@
 import React from 'react';
 import {Head, router} from '@inertiajs/react';
-import OwnerLayout, {formatDateTime, OwnerIcon} from './OwnerLayout.jsx';
+import OwnerLayout, {formatDateTime} from './OwnerLayout.jsx';
+import {PanelTitle} from '../PortalUI.jsx';
+import {activityNames} from './activityNames.js';
 
 const auditFilters = [
     ['all', 'Semua'],
@@ -20,59 +22,29 @@ export default function Audit({logs, activeFilter}) {
         router.get('/pemilik/audit', value === 'all' ? {} : {filter: value}, {preserveState: true, preserveScroll: true});
     }
 
-    return <OwnerLayout page="audit" title="Log Audit Aktivitas" subtitle="Jejak perubahan sistem untuk transparansi operasional (tanpa menyimpan isi password atau NIK).">
+    return <OwnerLayout page="audit">
         <Head title="Log Audit | Portal Pemilik"/>
 
         <section className="panel">
             <div className="panel-heading">
-                <div className="panel-title-group">
-                    <OwnerIcon name="tagihan" className="panel-title-icon"/>
-                    <div>
-                        <span className="eyebrow-label">CATATAN KEAMANAN & OPERASIONAL</span>
-                        <h2>{logs.length} aktivitas terbaru</h2>
+                <PanelTitle icon="tagihan">Riwayat aktivitas</PanelTitle>
+                <select aria-label="Kategori aktivitas" className="compact-select" value={activeFilter || 'all'} onChange={e => selectFilter(e.target.value)}>
+                    {auditFilters.map(([value, label]) => <option key={value} value={value}>{value === 'all' ? 'Semua kategori' : label}</option>)}
+                </select>
+            </div>
+            <div className="activity-log">
+                {logs.map(log => <details key={log.id}>
+                    <summary>
+                        <time dateTime={log.created_at}>{formatDateTime(log.created_at)}</time>
+                        <strong>{activityNames[log.action] || log.action}</strong>
+                        <span>{log.actor_name}{log.actor_role && (log.actor_role === 'owner' ? ' · Pemilik' : ' · Penyewa')}</span>
+                    </summary>
+                    <div className="log-detail">
+                        <span>{log.subject_type} #{log.subject_id} · {log.action}</span>
+                        {log.changed_fields.length > 0 && <p>Data yang diubah — {log.changed_fields.join(', ')}</p>}
                     </div>
-                </div>
-            </div>
-
-            <div className="owner-filter-bar">
-                <div className="owner-chips">
-                    {auditFilters.map(([val, label]) => (
-                        <button type="button" key={val} className={activeFilter === val ? 'is-active' : ''} onClick={() => selectFilter(val)}>
-                            {label}
-                        </button>
-                    ))}
-                </div>
-            </div>
-
-            <div className="owner-table-wrap">
-                <table className="owner-table">
-                    <thead>
-                        <tr>
-                            <th>WAKTU</th>
-                            <th>AKTOR</th>
-                            <th>AKSI</th>
-                            <th>TARGET</th>
-                            <th>FIELD YANG DIUBAH</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {logs.map(log => <tr key={log.id}>
-                            <td style={{whiteSpace: 'nowrap'}}>{formatDateTime(log.created_at)}</td>
-                            <td>
-                                <strong>{log.actor_name}</strong>
-                                {log.actor_role && <div className="owner-inline-note">{log.actor_role === 'owner' ? 'Pemilik' : 'Penyewa'}</div>}
-                            </td>
-                            <td><strong>{log.action}</strong></td>
-                            <td>{log.subject_type} #{log.subject_id}</td>
-                            <td>
-                                {log.changed_fields.length > 0 ? <div className="owner-audit-fields">
-                                    {log.changed_fields.map(field => <code key={field}>{field}</code>)}
-                                </div> : <span className="muted-note">—</span>}
-                            </td>
-                        </tr>)}
-                        {logs.length === 0 && <tr><td colSpan="5" className="owner-empty">Belum ada catatan audit pada kategori ini.</td></tr>}
-                    </tbody>
-                </table>
+                </details>)}
+                {logs.length === 0 && <p className="owner-empty">Belum ada aktivitas di kategori ini.</p>}
             </div>
         </section>
     </OwnerLayout>;

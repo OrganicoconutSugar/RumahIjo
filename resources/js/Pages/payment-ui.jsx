@@ -16,7 +16,10 @@ export function invoiceTitle(invoice) {
     return 'Deposit';
 }
 export function PaymentIcon({kind='tagihan',className=''}) {return <span className={`icon-3d icon-${kind} ${className}`} aria-hidden="true"/>;}
-export function PaymentStatus({status}) {return <span className={'pay-status '+status}><i/>{statusLabels[status]||status}</span>;}
+export function PaymentStatus({status}) {
+    const tone = status === 'failed' ? 'rejected' : status;
+    return <span className={'badge ' + tone}>{statusLabels[status] || status}</span>;
+}
 export function DueCountdownBadge({dueDate, status, className = ''}) {
     const info = dueCountdown(dueDate, status);
     if (!info) {

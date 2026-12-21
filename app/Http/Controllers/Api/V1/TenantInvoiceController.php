@@ -8,6 +8,7 @@ use App\Http\Resources\V1\PaymentResource;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Services\DynamicQris;
+use App\Services\MayarService;
 use App\Services\PortalActivity;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,6 +18,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
+use RuntimeException;
 
 class TenantInvoiceController extends Controller
 {
@@ -102,6 +104,27 @@ class TenantInvoiceController extends Controller
         return response()->json([
             'message' => 'Bukti pembayaran berhasil dikirim dan menunggu verifikasi pengelola.',
             'data' => new PaymentResource($payment),
+        ], 201);
+    }
+
+    public function createMayarCheckout(Request $request, Invoice $invoice, MayarService $mayar): JsonResponse
+    {
+        Gate::authorize('update', $invoice);
+
+        try {
+            $redirectUrl = url('/penyewa/pembayaran/'.$invoice->id);
+            $payment = $mayar->initiateInvoiceCheckout($invoice, $request->user(), $redirectUrl);
+        } catch (RuntimeException $e) {
+            throw ValidationException::withMessages(['payment' => $e->getMessage()]);
+        }
+
+        return response()->json([
+            'message' => 'Tautan pembayaran Mayar berhasil dibuat.',
+            'data' => [
+                'checkout_url' => $payment->snap_token,
+                'sandbox' => $mayar->isSandbox(),
+                'payment' => new PaymentResource($payment),
+            ],
         ], 201);
     }
 

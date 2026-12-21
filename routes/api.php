@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\MayarWebhookController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\OwnerAnnouncementController;
 use App\Http\Controllers\Api\V1\OwnerBillingController;
@@ -16,6 +17,10 @@ use App\Http\Controllers\VisitorChatController;
 use App\Http\Middleware\EnsureOwner;
 use App\Http\Middleware\EnsureTenant;
 use Illuminate\Support\Facades\Route;
+
+Route::post('/webhooks/mayar', [MayarWebhookController::class, 'handle'])
+    ->middleware('throttle:60,1')
+    ->name('api.webhooks.mayar');
 
 Route::prefix('v1')->name('api.v1.')->group(function (): void {
     // Public endpoints
@@ -35,6 +40,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::get('/dashboard', [TenantDashboardController::class, 'show'])->name('dashboard');
             Route::get('/invoices', [TenantInvoiceController::class, 'index'])->name('invoices.index');
             Route::get('/invoices/{invoice}', [TenantInvoiceController::class, 'show'])->whereNumber('invoice')->name('invoices.show');
+            Route::post('/invoices/{invoice}/mayar', [TenantInvoiceController::class, 'createMayarCheckout'])->whereNumber('invoice')->middleware('throttle:10,1')->name('invoices.mayar.store');
             Route::post('/invoices/{invoice}/payments', [TenantInvoiceController::class, 'submitPayment'])->whereNumber('invoice')->middleware('throttle:10,1')->name('invoices.payments.store');
 
             Route::get('/tickets', [TenantTicketController::class, 'index'])->name('tickets.index');

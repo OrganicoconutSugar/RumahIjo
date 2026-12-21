@@ -1,6 +1,7 @@
 import React, {useState} from 'react';
 import {Head, Link} from '@inertiajs/react';
-import OwnerLayout, {formatDateTime, OwnerIcon, StatusBadge} from './OwnerLayout.jsx';
+import OwnerLayout, {formatDateTime, StatusBadge} from './OwnerLayout.jsx';
+import {StatusFilters, PanelTitle} from '../PortalUI.jsx';
 
 export default function Tickets({tickets}) {
     const [status, setStatus] = useState('all');
@@ -10,56 +11,44 @@ export default function Tickets({tickets}) {
         status === 'all' || ticket.status === status
     ) && `${ticket.subject} ${ticket.tenant_name} ${ticket.category} ${ticket.room_number || ''}`.toLowerCase().includes(query.toLowerCase().trim()));
 
-    return <OwnerLayout page="tiket" title="Ticketing Penyewa" subtitle="Tanggapi laporan kerusakan, pertanyaan pembayaran, dan permohonan penghuni.">
+    return <OwnerLayout page="tiket">
         <Head title="Ticketing Pemilik | RumahIjo"/>
 
         <section className="panel">
             <div className="panel-heading">
-                <div className="panel-title-group">
-                    <OwnerIcon name="tiket" className="panel-title-icon"/>
-                    <div>
-                        <span className="eyebrow-label">INBOX KELUHAN & PERMINTAAN</span>
-                        <h2>{tickets.length} tiket penyewa</h2>
-                    </div>
-                </div>
+                <PanelTitle icon="tiket">Tiket penyewa</PanelTitle>
                 <input
                     type="search"
-                    className="owner-search"
+                    className="owner-search" aria-label="Cari tiket"
                     placeholder="Cari subjek, penyewa, kamar…"
                     value={query}
                     onChange={e => setQuery(e.target.value)}
                 />
             </div>
 
-            <div className="owner-filter-bar">
-                <div className="owner-chips">
-                    {[
-                        ['all', 'Semua'],
-                        ['open', 'Terbuka'],
-                        ['in_progress', 'Sedang dikerjakan'],
-                        ['approved', 'Disetujui'],
-                        ['rejected', 'Ditolak'],
-                        ['resolved', 'Selesai'],
-                        ['closed', 'Ditutup'],
-                    ].map(([val, label]) => (
-                        <button type="button" key={val} className={status === val ? 'is-active' : ''} onClick={() => setStatus(val)}>
-                            {label}
-                        </button>
-                    ))}
-                </div>
-            </div>
+            <StatusFilters label="Filter status tiket" items={tickets} value={status} onChange={setStatus}
+                options={[
+                    ['all', 'Semua'],
+                    ['open', 'Terbuka'],
+                    ['in_progress', 'Sedang dikerjakan'],
+                    ['approved', 'Disetujui'],
+                    ['rejected', 'Ditolak'],
+                    ['resolved', 'Selesai'],
+                    ['closed', 'Ditutup'],
+                ]}/>
 
             {filtered.map(ticket => (
-                <Link className="list-row" href={`/pemilik/tiket/${ticket.id}`} key={ticket.id}>
+                <Link className="ticket-line" href={`/pemilik/tiket/${ticket.id}`} key={ticket.id}>
+                    <span className="avatar" aria-hidden="true">{ticket.tenant_name?.charAt(0)}</span>
                     <div>
                         <strong>{ticket.subject}</strong>
                         <p>
                             {ticket.tenant_name}{ticket.room_number ? ` (Kamar ${ticket.room_number})` : ''} · {ticket.category}
                             {ticket.priority === 'tinggi' ? ' · Prioritas tinggi' : ''}
-                            {' · '}{formatDateTime(ticket.last_message_at)}
                             {ticket.unread_count > 0 && <strong> · {ticket.unread_count} pesan baru</strong>}
                         </p>
                     </div>
+                    <time>{formatDateTime(ticket.last_message_at)}</time>
                     <StatusBadge status={ticket.status}/>
                 </Link>
             ))}

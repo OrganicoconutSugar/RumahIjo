@@ -6,6 +6,7 @@ use App\Http\Controllers\Owner\OwnerPortalController;
 use App\Http\Controllers\Owner\OwnerRoomController;
 use App\Http\Controllers\Owner\OwnerTenantController;
 use App\Http\Controllers\Owner\OwnerTicketController;
+use App\Http\Controllers\RoomPhotoController;
 use App\Http\Controllers\TenantPaymentController;
 use App\Http\Controllers\TenantPortalController;
 use App\Http\Controllers\VisitorChatController;
@@ -24,6 +25,10 @@ use Inertia\Inertia;
 
 Route::get('/', fn () => Inertia::render('Landing', ['roomTypes' => fn () => DB::table('room_types')->select('name', 'price_monthly', 'facilities')->orderBy('id')->get(), 'availability' => fn () => RoomInventory::availability(), 'loggedIn' => Auth::check(), 'dashboardUrl' => Auth::check() && Auth::user()->role === 'owner' ? '/pemilik/dashboard' : '/penyewa/dashboard']));
 Route::get('/api/kamar/ketersediaan', fn () => response()->json(RoomInventory::availability())->header('Cache-Control', 'no-store'));
+Route::get('/kamar/{room}/foto/{filename}', RoomPhotoController::class)
+    ->whereNumber('room')
+    ->where('filename', '[a-zA-Z0-9]{40}\.(jpg|jpeg|png|webp)')
+    ->name('room.photo');
 Route::post('/api/chat', [VisitorChatController::class, 'reply'])->middleware('throttle:30,1');
 Route::middleware('guest')->group(function () {
     Route::get('/login', fn () => Inertia::render('Login'))->name('login');
@@ -110,6 +115,7 @@ Route::middleware(['auth', EnsureTenant::class, EnsurePasswordChanged::class])->
     Route::post('/pembayaran/gabungan/bukti', [TenantPaymentController::class, 'batchSubmit'])->middleware('throttle:10,1');
     Route::post('/pembayaran/gabungan/simulasi', [TenantPaymentController::class, 'batchSimulate'])->middleware('throttle:10,1');
     Route::get('/pembayaran/{invoice}', [TenantPaymentController::class, 'show'])->whereNumber('invoice');
+    Route::post('/pembayaran/{invoice}/mayar', [TenantPaymentController::class, 'payWithMayar'])->whereNumber('invoice')->middleware('throttle:10,1');
     Route::post('/pembayaran/{invoice}/bukti', [TenantPaymentController::class, 'submit'])->middleware('throttle:10,1');
     Route::post('/pembayaran/{invoice}/simulasi', [TenantPaymentController::class, 'simulate'])->middleware('throttle:10,1');
     Route::get('/pembayaran/{invoice}/kuitansi', [TenantPaymentController::class, 'receipt'])->whereNumber('invoice');

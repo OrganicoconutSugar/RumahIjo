@@ -9,12 +9,12 @@ export default function Ticket({ticket,messages,user,canReopen}) {
  const form=useForm({body:'',attachments:[]});
  usePoll(5000,{only:['messages','ticket','portal']});
 
- return <Layout user={user} page="tiket">
+ return <Layout user={user} page="tiket" title={ticket.subject}>
   <Head title={ticket.subject+' | RumahIjo'}/>
+  <Link className="return-link" href="/penyewa/tiket">Semua tiket</Link>
   <section className="panel chat-panel">
-   <Link className="text-link" href="/penyewa/tiket">Semua tiket</Link>
    <div className="panel-heading">
-    <div><small>{ticket.category.toUpperCase()} / {statuses[ticket.status]}</small><h2>{ticket.subject}</h2></div>
+    <div className="status-edit"><strong>{ticket.category}</strong><span className={'badge ' + ticket.status}>{statuses[ticket.status]}</span></div>
     {(ticket.status!=='closed'||canReopen)&&<button className="secondary-action" onClick={()=>router.patch(`/penyewa/tiket/${ticket.id}/status`,{status:ticket.status==='closed'?'open':'closed'})}>{ticket.status==='closed'?'Buka kembali':'Tutup tiket'}</button>}
    </div>
    <div className="chat-list">

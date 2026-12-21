@@ -1,7 +1,8 @@
 import React, {useMemo, useState} from 'react';
 import {Head, router, useForm} from '@inertiajs/react';
 import {buildOwnerWhatsAppReminderUrl, DueCountdownBadge, invoiceTitle, periodLabel} from '../payment-ui.jsx';
-import OwnerLayout, {formatDate, formatDateTime, money, OwnerIcon, StatusBadge} from './OwnerLayout.jsx';
+import OwnerLayout, {formatDate, formatDateTime, money, StatusBadge} from './OwnerLayout.jsx';
+import {StatusFilters, PanelTitle, PortalDialog, PortalSummary} from '../PortalUI.jsx';
 
 function PendingVerificationCard({payment}) {
     const [rejectOpen, setRejectOpen] = useState(false);
@@ -12,9 +13,7 @@ function PendingVerificationCard({payment}) {
         <div>
             <div className="owner-verify-head">
                 <div>
-                    <span className="eyebrow-label">
-                        {payment.is_batch ? `PEMBAYARAN GABUNGAN · ${payment.covered_invoices.length} TAGIHAN` : 'PEMBAYARAN SATUAN'}
-                    </span>
+                    {payment.is_batch && <span className="owner-inline-note">Gabungan {payment.covered_invoices.length} tagihan</span>}
                     <strong style={{display: 'block', fontSize: 15, marginTop: 4}}>
                         {payment.tenant_name}{payment.room_number ? ` · Kamar ${payment.room_number}` : ''}
                     </strong>
@@ -111,12 +110,12 @@ function InvoiceEditForm({invoice, onDone}) {
             + (invoice.type === 'rent' ? Number(form.data.electricity_amount || 0) : 0)
             + (['rent', 'water'].includes(invoice.type) ? Number(form.data.late_fee_amount || 0) : 0);
 
-    return <form className="owner-occupant-box" style={{marginTop: 8}} onSubmit={e => {
+    return <form onSubmit={e => {
         e.preventDefault();
         form.patch(`/pemilik/tagihan/${invoice.id}`, {preserveScroll: true, onSuccess: onDone});
     }}>
         <div className="panel-heading">
-            <strong>Koreksi {invoice.number}</strong>
+            <span>{invoice.number}</span>
             <strong>Total baru: {money(previewTotal)}</strong>
         </div>
         <div className="form-grid">
@@ -171,7 +170,7 @@ function shortMonthLabel(yearMonth) {
     });
 }
 
-function SimpleInvoiceCreator({activeTenancies, invoices, onJumpToEdit}) {
+function SimpleInvoiceCreator({activeTenancies, invoices, onJumpToEdit, onCreated}) {
     const now = new Date();
     const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
     const nextMonth = addMonths(thisMonth, 1);
@@ -290,11 +289,7 @@ function SimpleInvoiceCreator({activeTenancies, invoices, onJumpToEdit}) {
         }));
         form.post('/pemilik/tagihan', {
             preserveScroll: true,
-            onSuccess: () => {
-                setShowWater(false);
-                setShowElectricity(false);
-                setShowLateFee(false);
-            },
+            onSuccess: onCreated,
         });
     }
 
@@ -304,39 +299,19 @@ function SimpleInvoiceCreator({activeTenancies, invoices, onJumpToEdit}) {
         deposit: 'Deposit kamar',
     };
 
-    return <form className="panel owner-bill-builder" onSubmit={submit}>
-        <div className="panel-heading">
-            <div className="panel-title-group">
-                <OwnerIcon name="tagihan" className="panel-title-icon"/>
-                <div>
-                    <span className="eyebrow-label">TERBITKAN TAGIHAN MANUAL</span>
-                    <h2>Buat tagihan baru</h2>
-                </div>
-            </div>
-        </div>
-
+    return <form className="owner-bill-builder" onSubmit={submit}>
         <div className="bill-builder-grid">
             <div className="bill-builder-steps">
-                <div className="bill-step">
-                    <span className="bill-step-title"><b>1</b> Pilih kamar & penyewa</span>
-                    <div className="bill-tenant-picker" role="radiogroup" aria-label="Pilih kamar penyewa">
-                        {activeTenancies.map(t => {
-                            const active = String(t.id) === String(form.data.tenancy_id);
-                            return <button
-                                type="button"
-                                key={t.id}
-                                role="radio"
-                                aria-checked={active}
-                                className={`bill-tenant-option ${active ? 'is-selected' : ''}`}
-                                onClick={() => selectTenancy(t)}
-                            >
-                                <strong>Kamar {t.room_number}</strong>
-                                <span>{t.tenant_name}</span>
-                                <small>{money(t.monthly_price)} / bulan</small>
-                            </button>;
-                        })}
-                    </div>
-                </div>
+                <label className="field bill-step">
+                    <span className="bill-step-title"><b>1</b>Kamar dan penyewa</span>
+                    <select value={form.data.tenancy_id} required onChange={event =>
+                        selectTenancy(activeTenancies.find(t => String(t.id) === event.target.value))
+                    }>
+                        {activeTenancies.map(t => <option key={t.id} value={t.id} title={money(t.monthly_price) + '/bulan'}>
+                            Kamar {t.room_number} · {t.tenant_name}
+                        </option>)}
+                    </select>
+                </label>
 
                 <div className="bill-step">
                     <span className="bill-step-title"><b>2</b> Jenis & bulan tagihan</span>
@@ -349,6 +324,7 @@ function SimpleInvoiceCreator({activeTenancies, invoices, onJumpToEdit}) {
                             <button
                                 type="button"
                                 key={value}
+                                aria-pressed={form.data.type === value}
                                 className={`bill-type-option ${form.data.type === value ? 'is-selected' : ''}`}
                                 onClick={() => selectType(value)}
                             >
@@ -361,6 +337,7 @@ function SimpleInvoiceCreator({activeTenancies, invoices, onJumpToEdit}) {
                     <div className="bill-month-row">
                         <button
                             type="button"
+                            aria-pressed={selectedMonth === thisMonth}
                             className={`bill-month-chip ${selectedMonth === thisMonth ? 'is-selected' : ''}`}
                             onClick={() => pickMonth(thisMonth)}
                         >
@@ -368,6 +345,7 @@ function SimpleInvoiceCreator({activeTenancies, invoices, onJumpToEdit}) {
                         </button>
                         <button
                             type="button"
+                            aria-pressed={selectedMonth === nextMonth}
                             className={`bill-month-chip ${selectedMonth === nextMonth ? 'is-selected' : ''}`}
                             onClick={() => pickMonth(nextMonth)}
                         >
@@ -516,141 +494,108 @@ function SimpleInvoiceCreator({activeTenancies, invoices, onJumpToEdit}) {
 export default function Billing({pendingPayments, invoices, activeTenancies}) {
     const [statusFilter, setStatusFilter] = useState('all');
     const [query, setQuery] = useState('');
+    const [creating, setCreating] = useState(false);
     const [editingId, setEditingId] = useState(null);
+    const editing = invoices.find(inv => inv.id === editingId && inv.can_edit);
 
     const filteredInvoices = useMemo(() => invoices.filter(inv => (
         statusFilter === 'all' || inv.status === statusFilter
     ) && `${inv.number} ${inv.tenant_name} ${inv.room_number || ''} ${invoiceTitle(inv)} ${periodLabel(inv.period_start)}`.toLowerCase().includes(query.toLowerCase().trim())), [invoices, statusFilter, query]);
 
     function jumpToEdit(invoiceId) {
-        setStatusFilter('all');
-        setQuery('');
+        setCreating(false);
         setEditingId(invoiceId);
-        document.getElementById('owner-invoice-book')?.scrollIntoView({behavior: 'smooth', block: 'start'});
     }
 
-    return <OwnerLayout page="pembayaran" title="Pembayaran & Tagihan" subtitle="Verifikasi bukti QRIS (satuan maupun gabungan) dan kelola penerbitan tagihan penyewa.">
+    return <OwnerLayout page="pembayaran">
         <Head title="Pembayaran & Tagihan | RumahIjo"/>
-
-        <div className="owner-stack">
-            <section className="panel">
-                <div className="panel-heading">
-                    <div className="panel-title-group">
-                        <OwnerIcon name="pembayaran" className="panel-title-icon"/>
-                        <div>
-                            <span className="eyebrow-label">VERIFIKASI BUKTI QRIS</span>
-                            <h2>{pendingPayments.length} pembayaran menunggu pemeriksaan</h2>
-                        </div>
-                    </div>
-                </div>
-                <p>Pastikan nominal dan referensi dana masuk di aplikasi merchant sudah cocok sebelum menekan Setujui.</p>
-
-                {pendingPayments.length === 0 ? <div className="owner-empty">Tidak ada bukti pembayaran yang menunggu verifikasi saat ini.</div> : <div className="owner-verify-list">
-                    {pendingPayments.map(payment => <PendingVerificationCard key={payment.id} payment={payment}/>)}
-                </div>}
-            </section>
-
-            {activeTenancies.length > 0 && <SimpleInvoiceCreator activeTenancies={activeTenancies} invoices={invoices} onJumpToEdit={jumpToEdit}/>}
+        <div className="page-stack">
+            <PortalSummary icon="pembayaran" title="Verifikasi pembayaran"
+                action={activeTenancies.length > 0 && <button type="button" className="primary-action" onClick={() => setCreating(true)}>Buat tagihan</button>}>
+                <p>{pendingPayments.length
+                    ? `${pendingPayments.length} bukti menunggu. Cocokkan nominal dan referensi dengan transaksi masuk.`
+                    : 'Tidak ada bukti yang perlu diperiksa.'}</p>
+            </PortalSummary>
+            {pendingPayments.length > 0 && <section className="panel owner-verify-list">
+                {pendingPayments.map(payment => <PendingVerificationCard key={payment.id} payment={payment}/>)}
+            </section>}
 
             <section className="panel" id="owner-invoice-book">
                 <div className="panel-heading">
-                    <div>
-                        <span className="eyebrow-label">BUKU TAGIHAN KOST</span>
-                        <h2>Seluruh tagihan ({invoices.length})</h2>
-                    </div>
+                    <PanelTitle icon="tagihan">Daftar tagihan</PanelTitle>
                     <input
                         type="search"
-                        className="owner-search"
+                        className="owner-search" aria-label="Cari tagihan"
                         placeholder="Cari nomor, penyewa, kamar…"
                         value={query}
                         onChange={e => setQuery(e.target.value)}
                     />
                 </div>
 
-                <div className="owner-filter-bar">
-                    <div className="owner-chips">
-                        {[
-                            ['all', 'Semua'],
-                            ['overdue', 'Terlambat'],
-                            ['unpaid', 'Belum dibayar'],
-                            ['pending', 'Menunggu verifikasi'],
-                            ['paid', 'Lunas'],
-                            ['cancelled', 'Dibatalkan'],
-                        ].map(([val, label]) => (
-                            <button type="button" key={val} className={statusFilter === val ? 'is-active' : ''} onClick={() => setStatusFilter(val)}>
-                                {label}
-                            </button>
-                        ))}
-                    </div>
-                </div>
+                <StatusFilters label="Filter status tagihan" items={invoices} value={statusFilter} onChange={setStatusFilter}
+                    options={[
+                        ['all', 'Semua'],
+                        ['overdue', 'Terlambat'],
+                        ['unpaid', 'Belum dibayar'],
+                        ['pending', 'Verifikasi'],
+                        ['paid', 'Lunas'],
+                        ['cancelled', 'Dibatalkan'],
+                    ]}/>
 
                 <div className="owner-table-wrap">
-                    <table className="owner-table">
+                    <table className="owner-table bill-list">
                         <thead>
                             <tr>
-                                <th>TAGIHAN</th>
-                                <th>PENYEWA</th>
-                                <th>JATUH TEMPO</th>
-                                <th>TOTAL</th>
-                                <th>STATUS</th>
-                                <th/>
+                                <th>Tagihan</th>
+                                <th>Penyewa</th>
+                                <th>Jatuh tempo</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th aria-label="Tindakan"/>
                             </tr>
                         </thead>
                         <tbody>
-                            {filteredInvoices.map(inv => <React.Fragment key={inv.id}>
-                                <tr>
-                                    <td>
-                                        <strong>{invoiceTitle(inv)}</strong>
-                                        <div className="owner-inline-note">
-                                            {periodLabel(inv.period_start)} · {inv.number}
-                                            {inv.late_fee_amount > 0 ? ` · Denda ${money(inv.late_fee_amount)}` : ''}
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <strong>{inv.tenant_name}</strong>
-                                        {inv.room_number && <div className="owner-inline-note">Kamar {inv.room_number}</div>}
-                                    </td>
-                                    <td>
-                                        <div>{formatDate(inv.due_date)}</div>
-                                        <DueCountdownBadge dueDate={inv.due_date} status={inv.status} className="is-compact"/>
-                                    </td>
-                                    <td><strong>{money(inv.amount)}</strong></td>
-                                    <td><StatusBadge status={inv.status}/></td>
-                                    <td>
-                                        {inv.can_edit ? <div className="owner-actions-row" style={{marginTop: 0}}>
-                                            {buildOwnerWhatsAppReminderUrl(inv) && <a
-                                                href={buildOwnerWhatsAppReminderUrl(inv)}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="owner-wa-btn"
-                                            >
-                                                Ingatkan WA
-                                            </a>}
-                                            <button type="button" className="secondary-action" style={{padding: '6px 10px', fontSize: 11}} onClick={() => setEditingId(editingId === inv.id ? null : inv.id)}>
-                                                {editingId === inv.id ? 'Tutup' : 'Koreksi'}
-                                            </button>
-                                            <button
-                                                type="button"
-                                                className="owner-danger-button"
-                                                style={{padding: '6px 10px', fontSize: 11}}
-                                                onClick={() => router.patch(`/pemilik/tagihan/${inv.id}`, {action: 'cancel'}, {preserveScroll: true})}
-                                            >
-                                                Batalkan
-                                            </button>
-                                        </div> : <span className="muted-note">Terkunci</span>}
-                                    </td>
-                                </tr>
-                                {editingId === inv.id && <tr>
-                                    <td colSpan="6">
-                                        <InvoiceEditForm invoice={inv} onDone={() => setEditingId(null)}/>
-                                    </td>
-                                </tr>}
-                            </React.Fragment>)}
+                            {filteredInvoices.map(inv => <tr key={inv.id}>
+                                <td>
+                                    <strong>{invoiceTitle(inv)}</strong>
+                                    <div className="owner-inline-note">
+                                        {periodLabel(inv.period_start)}<br/>{inv.number}
+                                        {inv.late_fee_amount > 0 ? ` · Denda ${money(inv.late_fee_amount)}` : ''}
+                                    </div>
+                                </td>
+                                <td>
+                                    <strong>{inv.tenant_name}</strong>
+                                    {inv.room_number && <div className="owner-inline-note">Kamar {inv.room_number}</div>}
+                                </td>
+                                <td>
+                                    <div><span className="compact-label">Jatuh tempo </span>{formatDate(inv.due_date)}</div>
+                                    <DueCountdownBadge dueDate={inv.due_date} status={inv.status} className="is-compact"/>
+                                </td>
+                                <td><strong>{money(inv.amount)}</strong></td>
+                                <td><StatusBadge status={inv.status}>{inv.status === 'pending' ? 'Menunggu verifikasi' : null}</StatusBadge></td>
+                                <td>
+                                    {inv.can_edit && <button type="button" className="row-action" onClick={() => setEditingId(inv.id)}
+                                        aria-label={'Kelola tagihan ' + inv.number}>Kelola</button>}
+                                </td>
+                            </tr>)}
                             {filteredInvoices.length === 0 && <tr><td colSpan="6" className="owner-empty">Tidak ada tagihan yang sesuai filter.</td></tr>}
                         </tbody>
                     </table>
                 </div>
             </section>
         </div>
+        {creating && <PortalDialog title="Buat tagihan" onClose={() => setCreating(false)} wide>
+            <SimpleInvoiceCreator activeTenancies={activeTenancies} invoices={invoices} onCreated={() => setCreating(false)} onJumpToEdit={jumpToEdit}/>
+        </PortalDialog>}
+        {editing && <PortalDialog title={`${invoiceTitle(editing)} · ${editing.tenant_name}`} onClose={() => setEditingId(null)}>
+            <InvoiceEditForm invoice={editing} onDone={() => setEditingId(null)}/>
+            <div className="dialog-actions">
+                {buildOwnerWhatsAppReminderUrl(editing) && <a className="row-link" href={buildOwnerWhatsAppReminderUrl(editing)}
+                    target="_blank" rel="noopener noreferrer">Ingatkan via WhatsApp</a>}
+                <button type="button" className="owner-danger-button" onClick={() =>
+                    router.patch(`/pemilik/tagihan/${editing.id}`, {action: 'cancel'}, {preserveScroll: true, onSuccess: () => setEditingId(null)})
+                }>Batalkan tagihan</button>
+            </div>
+        </PortalDialog>}
     </OwnerLayout>;
 }

@@ -80,3 +80,18 @@ test('all room categories use the supplied shared photos while dedicated galleri
   assert.deepEqual(rooms[3].photos, [{ src: '/dedicated.jpg', alt: 'Kamar khusus' }]);
   assert.equal(sharedPhotos[0], '/entrance.jpg');
 });
+
+test('a numbered room can mix its uploads with the originals or have no preview', () => {
+  const defaults = [{ id: 'entrance', src: '/entry.jpg' }, { id: 'corner', src: '/corner.jpg' }];
+  const upload = { id: 'new.jpg', src: '/kamar/1/foto/new.jpg' };
+  const inventory = getLandingAvailability([
+    { number: '101', status: 'occupied', photos: [upload, { id: 'corner' }] },
+    { number: '102', status: 'available', photos: [] },
+    { number: '103', status: 'available' },
+  ], defaults);
+
+  assert.deepEqual(inventory[0].photos, [upload, defaults[1]]);
+  assert.deepEqual(inventory[1].photos, []);
+  assert.equal(inventory[2].photos, undefined);
+  assert.equal(defaults.length, 2);
+});

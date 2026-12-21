@@ -1,9 +1,11 @@
 import React, {useState} from 'react';
 import {Head, Link, useForm} from '@inertiajs/react';
-import OwnerLayout, {formatDate, money, OwnerIcon, StatusBadge} from './OwnerLayout.jsx';
+import OwnerLayout, {formatDate, money, StatusBadge} from './OwnerLayout.jsx';
+import {PanelTitle, PortalDialog, PortalSummary} from '../PortalUI.jsx';
 
 export default function Tenants({tenants, availableRooms}) {
     const [query, setQuery] = useState('');
+    const [creating, setCreating] = useState(false);
     const today = new Date().toISOString().slice(0, 10);
     const nextMonth = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
 
@@ -29,42 +31,44 @@ export default function Tenants({tenants, availableRooms}) {
 
     function submit(event) {
         event.preventDefault();
-        form.post('/pemilik/penyewa', {onSuccess: () => form.reset('name', 'email', 'phone', 'room_id')});
+        form.post('/pemilik/penyewa', {
+            onSuccess: () => {
+                form.reset();
+                setCreating(false);
+            },
+        });
     }
 
     const filtered = tenants.filter(tenant => `${tenant.name} ${tenant.email} ${tenant.phone || ''} ${tenant.room_number || ''}`.toLowerCase().includes(query.toLowerCase().trim()));
 
-    return <OwnerLayout page="penyewa" title="Penyewa" subtitle="Kelola akun penghuni, kelengkapan biodata & KTP, kontrak kamar, serta akses login.">
+    return <OwnerLayout page="penyewa">
         <Head title="Penyewa | RumahIjo"/>
-
-        <div className="owner-grid-2">
+        <div className="page-stack">
+            <PortalSummary icon="biodata" title={`${tenants.length} akun penyewa`}
+                action={<button type="button" className="primary-action" onClick={() => setCreating(true)}>Tambah penyewa</button>}>
+                <p>{tenants.filter(tenant => tenant.room_number).length} menempati kamar · {availableRooms.length} kamar tersedia</p>
+            </PortalSummary>
             <section className="panel">
                 <div className="panel-heading">
-                    <div className="panel-title-group">
-                        <OwnerIcon name="biodata" className="panel-title-icon"/>
-                        <div>
-                            <span className="eyebrow-label">DAFTAR PENGHUNI</span>
-                            <h2>{tenants.length} akun penyewa</h2>
-                        </div>
-                    </div>
+                    <PanelTitle>Daftar penyewa</PanelTitle>
                     <input
                         type="search"
-                        className="owner-search"
+                        className="owner-search" aria-label="Cari penyewa"
                         placeholder="Cari nama, email, kamar…"
                         value={query}
                         onChange={e => setQuery(e.target.value)}
                     />
                 </div>
 
-                <div className="owner-table-wrap" style={{marginTop: 14}}>
-                    <table className="owner-table">
+                <div className="owner-table-wrap">
+                    <table className="owner-table roster">
                         <thead>
                             <tr>
-                                <th>PENYEWA</th>
-                                <th>KAMAR</th>
-                                <th>BIODATA & KTP</th>
-                                <th>STATUS AKUN</th>
-                                <th/>
+                                <th>Penyewa</th>
+                                <th>Kamar</th>
+                                <th>Biodata & KTP</th>
+                                <th>Akun</th>
+                                <th aria-label="Tindakan"/>
                             </tr>
                         </thead>
                         <tbody>
@@ -76,7 +80,8 @@ export default function Tenants({tenants, availableRooms}) {
                                         </span>
                                         <div>
                                             <strong>{tenant.name}</strong>
-                                            <small>{tenant.email}{tenant.phone ? ` · ${tenant.phone}` : ''}</small>
+                                            <small>{tenant.email}</small>
+                                            {tenant.phone && <small>{tenant.phone}</small>}
                                         </div>
                                     </div>
                                 </td>
@@ -100,7 +105,7 @@ export default function Tenants({tenants, availableRooms}) {
                                     {tenant.must_change_password && <div className="owner-inline-note">Wajib ganti password</div>}
                                 </td>
                                 <td>
-                                    <Link className="text-link" href={`/pemilik/penyewa/${tenant.id}`}>Kelola</Link>
+                                    <Link className="row-action" aria-label={'Kelola ' + tenant.name} href={`/pemilik/penyewa/${tenant.id}`}>Kelola</Link>
                                 </td>
                             </tr>)}
                             {filtered.length === 0 && <tr><td colSpan="5" className="owner-empty">Tidak ada penyewa yang cocok.</td></tr>}
@@ -109,69 +114,68 @@ export default function Tenants({tenants, availableRooms}) {
                 </div>
             </section>
 
-            <form className="panel" onSubmit={submit}>
-                <span className="eyebrow-label">TAMBAH PENGHUNI BARU</span>
-                <h2>Buat akun penyewa</h2>
-                <p>Password sementara dibuat otomatis dan penyewa wajib menggantinya saat pertama kali masuk.</p>
+            {creating && <PortalDialog title="Tambah penyewa" onClose={() => setCreating(false)}>
+                <form onSubmit={submit}>
+                    <p>Penyewa perlu mengganti password sementara saat pertama kali masuk.</p>
+                    <label className="field">
+                        Nama lengkap
+                        <input required value={form.data.name} onChange={e => form.setData('name', e.target.value)} placeholder="Nama sesuai KTP"/>
+                        {form.errors.name && <span className="error">{form.errors.name}</span>}
+                    </label>
 
-                <label className="field">
-                    Nama lengkap
-                    <input required value={form.data.name} onChange={e => form.setData('name', e.target.value)} placeholder="Nama sesuai KTP"/>
-                    {form.errors.name && <span className="error">{form.errors.name}</span>}
-                </label>
+                    <label className="field">
+                        Email login
+                        <input type="email" required value={form.data.email} onChange={e => form.setData('email', e.target.value)} placeholder="nama@email.com"/>
+                        {form.errors.email && <span className="error">{form.errors.email}</span>}
+                    </label>
 
-                <label className="field">
-                    Email login
-                    <input type="email" required value={form.data.email} onChange={e => form.setData('email', e.target.value)} placeholder="nama@email.com"/>
-                    {form.errors.email && <span className="error">{form.errors.email}</span>}
-                </label>
+                    <label className="field">
+                        Nomor HP / WhatsApp
+                        <input value={form.data.phone} onChange={e => form.setData('phone', e.target.value)} placeholder="08xx-xxxx-xxxx"/>
+                        {form.errors.phone && <span className="error">{form.errors.phone}</span>}
+                    </label>
 
-                <label className="field">
-                    Nomor HP / WhatsApp
-                    <input value={form.data.phone} onChange={e => form.setData('phone', e.target.value)} placeholder="08xx-xxxx-xxxx"/>
-                    {form.errors.phone && <span className="error">{form.errors.phone}</span>}
-                </label>
+                    <label className="field">
+                        Kamar (opsional)
+                        <select value={form.data.room_id} onChange={e => handleRoomChange(e.target.value)}>
+                            <option value="">— Pilih nanti setelah akun dibuat —</option>
+                            {availableRooms.map(room => (
+                                <option key={room.id} value={room.id}>
+                                    Kamar {room.number} (Lantai {room.floor} · {money(room.price_monthly)})
+                                </option>
+                            ))}
+                        </select>
+                        {form.errors.room_id && <span className="error">{form.errors.room_id}</span>}
+                    </label>
 
-                <label className="field">
-                    Langsung tempatkan di kamar kosong (opsional)
-                    <select value={form.data.room_id} onChange={e => handleRoomChange(e.target.value)}>
-                        <option value="">— Pilih nanti setelah akun dibuat —</option>
-                        {availableRooms.map(room => (
-                            <option key={room.id} value={room.id}>
-                                Kamar {room.number} (Lantai {room.floor} · {money(room.price_monthly)})
-                            </option>
-                        ))}
-                    </select>
-                    {form.errors.room_id && <span className="error">{form.errors.room_id}</span>}
-                </label>
+                    {form.data.room_id && <>
+                        <div className="form-grid">
+                            <label className="field">
+                                Mulai sewa
+                                <input type="date" required value={form.data.start_date} onChange={e => form.setData('start_date', e.target.value)}/>
+                            </label>
+                            <label className="field">
+                                Berakhir
+                                <input type="date" required value={form.data.end_date} onChange={e => form.setData('end_date', e.target.value)}/>
+                            </label>
+                        </div>
+                        <div className="form-grid">
+                            <label className="field">
+                                Harga sewa / bulan (Rp)
+                                <input type="number" min="1000" required value={form.data.monthly_price} onChange={e => form.setData('monthly_price', e.target.value)}/>
+                            </label>
+                            <label className="field">
+                                Tanggal jatuh tempo (1–31)
+                                <input type="number" min="1" max="31" required value={form.data.due_day} onChange={e => form.setData('due_day', e.target.value)}/>
+                            </label>
+                        </div>
+                    </>}
 
-                {form.data.room_id && <>
-                    <div className="form-grid">
-                        <label className="field">
-                            Mulai sewa
-                            <input type="date" required value={form.data.start_date} onChange={e => form.setData('start_date', e.target.value)}/>
-                        </label>
-                        <label className="field">
-                            Berakhir
-                            <input type="date" required value={form.data.end_date} onChange={e => form.setData('end_date', e.target.value)}/>
-                        </label>
-                    </div>
-                    <div className="form-grid">
-                        <label className="field">
-                            Harga sewa / bulan (Rp)
-                            <input type="number" min="1000" required value={form.data.monthly_price} onChange={e => form.setData('monthly_price', e.target.value)}/>
-                        </label>
-                        <label className="field">
-                            Tanggal jatuh tempo (1–31)
-                            <input type="number" min="1" max="31" required value={form.data.due_day} onChange={e => form.setData('due_day', e.target.value)}/>
-                        </label>
-                    </div>
-                </>}
-
-                <button className="primary-action" disabled={form.processing}>
-                    {form.processing ? 'Membuat akun…' : 'Buat akun penyewa'}
-                </button>
-            </form>
+                    <button className="primary-action" disabled={form.processing}>
+                        {form.processing ? 'Membuat akun…' : 'Buat akun penyewa'}
+                    </button>
+                </form>
+            </PortalDialog>}
         </div>
     </OwnerLayout>;
 }

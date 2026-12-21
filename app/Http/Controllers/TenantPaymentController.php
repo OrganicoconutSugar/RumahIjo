@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Services\DynamicQris;
+use App\Services\MayarService;
 use App\Services\PortalActivity;
 use App\Services\TenantBilling;
 use Illuminate\Http\Request;
@@ -16,14 +17,25 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use InvalidArgumentException;
+use RuntimeException;
 
 class TenantPaymentController extends Controller
 {
-    public function show(Request $request, Invoice $invoice)
+    public function show(Request $request, Invoice $invoice, MayarService $mayar)
     {
         Gate::authorize('view', $invoice);
-        $payments = $invoice->relatedPayments()->map(fn (Payment $p) => [
+        $related = $invoice->relatedPayments();
+        $activeMayar = $related->first(
+            fn (Payment $p): bool => $p->gateway === 'mayar'
+                && $p->status === 'pending'
+                && is_string($p->snap_token)
+                && $p->snap_token !== ''
+                && ($p->expires_at === null || $p->expires_at->isFuture())
+        );
+
+        $payments = $related->map(fn (Payment $p) => [
             'id' => $p->id,
+            'gateway' => $p->gateway,
             'order_id' => $p->order_id,
             'status' => $p->status,
             'gross_amount' => $p->gross_amount,
@@ -32,6 +44,7 @@ class TenantPaymentController extends Controller
             'covered_count' => max(1, (int) $p->invoices_count),
             'created_at' => $p->created_at->toIso8601String(),
             'review_note' => $p->review_note,
+            'checkout_url' => $p->gateway === 'mayar' && $p->status === 'pending' ? $p->snap_token : null,
             'proof_url' => $p->proof_path ? URL::temporarySignedRoute('tenant.payment.proof', now()->addMinutes(10), ['payment' => $p->id]) : null,
         ]);
 
@@ -42,6 +55,11 @@ class TenantPaymentController extends Controller
                 'image' => config('portal.qris_image'),
                 'merchant' => config('portal.qris_merchant'),
                 'payload' => in_array($invoice->status, ['paid', 'cancelled']) ? null : $this->qrisPayloadForAmount($invoice->amount),
+            ],
+            'mayar' => [
+                'enabled' => $mayar->isConfigured(),
+                'sandbox' => $mayar->isSandbox(),
+                'active_checkout_url' => $activeMayar?->snap_token,
             ],
             'simulation' => app()->environment('local', 'testing') && config('portal.simulation_enabled'),
         ]);
@@ -244,6 +262,20 @@ class TenantPaymentController extends Controller
         $billing->simulateMany($items, $data['result']);
 
         return redirect('/penyewa/pembayaran')->with('success', 'Simulasi pembayaran gabungan selesai. Tidak ada uang yang dipindahkan.');
+    }
+
+    public function payWithMayar(Request $request, Invoice $invoice, MayarService $mayar)
+    {
+        Gate::authorize('update', $invoice);
+
+        try {
+            $redirectUrl = url('/penyewa/pembayaran/'.$invoice->id);
+            $payment = $mayar->initiateInvoiceCheckout($invoice, $request->user(), $redirectUrl);
+        } catch (RuntimeException $e) {
+            throw ValidationException::withMessages(['payment' => $e->getMessage()]);
+        }
+
+        return Inertia::location((string) $payment->snap_token);
     }
 
     public function receipt(Request $request, Invoice $invoice)

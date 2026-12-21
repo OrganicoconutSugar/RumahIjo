@@ -46,9 +46,15 @@ export function buildRoomInquiry(room, requestedItems = [], note = '', selectedR
   return [intro, ...details].filter(Boolean).join('\n');
 }
 
-export function getLandingAvailability(availability = []) {
+export function resolveRoomPhotos(photos, defaults) {
+  if (photos == null) return defaults;
+  return photos.map(photo => photo.src ? photo : defaults.find(item => item.id === photo.id)).filter(Boolean);
+}
+
+export function getLandingAvailability(availability = [], defaults = []) {
   return availability.map(room => ({
     id: String(room.number),
+    ...(room.photos != null && { photos: resolveRoomPhotos(room.photos, defaults) }),
     status: room.status === 'available' ? 'Kosong' : 'Terisi',
   }));
 }

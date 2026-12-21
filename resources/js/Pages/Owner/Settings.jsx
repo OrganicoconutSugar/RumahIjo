@@ -1,6 +1,7 @@
 import React, {useState} from 'react';
 import {Head, router, useForm, usePage} from '@inertiajs/react';
-import {Monitor, Moon, Play, Search, Sun} from 'lucide-react';
+import {Play, Search} from 'lucide-react';
+import {PanelTitle, ThemeChoices} from '../PortalUI.jsx';
 import OwnerLayout, {formatDateTime, money} from './OwnerLayout.jsx';
 
 const BEFORE_DAY_OPTIONS = [
@@ -18,12 +19,6 @@ const OVERDUE_DAY_OPTIONS = [
     {value: 5, label: 'H+5'},
     {value: 7, label: 'H+7'},
     {value: 14, label: 'H+14'},
-];
-
-const THEME_OPTIONS = [
-    {value: 'light', label: 'Terang', desc: 'Latar putih bersih', Icon: Sun},
-    {value: 'dark', label: 'Gelap', desc: 'Nuansa hijau gelap', Icon: Moon},
-    {value: 'system', label: 'Perangkat', desc: 'Ikuti sistem otomatis', Icon: Monitor},
 ];
 
 function formatBeforeList(days) {
@@ -134,29 +129,24 @@ export default function Settings({
         },
     ];
 
-    return <OwnerLayout page="pengaturan" title="Pengaturan" subtitle="Kelola jadwal notifikasi pembayaran, tampilan portal, dan keamanan akun pemilik.">
+    return <OwnerLayout page="pengaturan">
         <Head title="Pengaturan Pemilik | RumahIjo"/>
 
         <div className="settings-shell">
             {user.must_change_password && <div className="notice owner-warning" role="alert" style={{marginTop: 0}}>
-                <strong>Wajib ganti password awal:</strong> Perbarui password akun pemilik terlebih dahulu sebelum membuka menu lainnya.
+                <strong>Wajib ganti password awal:</strong> Ubah password akun pemilik terlebih dahulu sebelum membuka menu lainnya.
             </div>}
 
             <div className="settings-workspace">
                 <div className="settings-main-col">
                     <form className="panel settings-card" onSubmit={submitNotifications}>
-                        <div className="settings-section-head">
-                            <div>
-                                <h2>Pengingat pembayaran</h2>
-                                <p>Atur kapan penyewa dan pemilik menerima pengingat jatuh tempo secara otomatis.</p>
-                            </div>
-                        </div>
+                        <PanelTitle icon="pembayaran">Pengingat pembayaran</PanelTitle>
 
                         <div className="settings-rows">
                             <label className="settings-toggle-row">
                                 <span className="settings-row-copy">
-                                    <strong>Pengingat otomatis ke penyewa</strong>
-                                    <small>Kirim notifikasi di portal dan email sesuai sisa hari menuju jatuh tempo.</small>
+                                    <strong>Pengingat untuk penyewa</strong>
+                                    <small>Lewat portal dan email.</small>
                                 </span>
                                 <span className="settings-switch">
                                     <input
@@ -171,7 +161,7 @@ export default function Settings({
                             <label className="settings-toggle-row">
                                 <span className="settings-row-copy">
                                     <strong>Ringkasan harian ke pemilik</strong>
-                                    <small>Kirim 1 ringkasan tiap pagi bila ada tagihan jatuh tempo hari ini atau terlambat.</small>
+                                    <small>Jika ada tagihan jatuh tempo atau terlambat.</small>
                                 </span>
                                 <span className="settings-switch">
                                     <input
@@ -186,7 +176,7 @@ export default function Settings({
                             <label className="settings-toggle-row">
                                 <span className="settings-row-copy">
                                     <strong>Salinan email pemilik</strong>
-                                    <small>Selain tampil di menu Notifikasi portal, kirim juga ke {user.email}.</small>
+                                    <small>Kirim salinan ke {user.email}.</small>
                                 </span>
                                 <span className="settings-switch">
                                     <input
@@ -205,7 +195,6 @@ export default function Settings({
                             <div className="settings-control-row">
                                 <div className="settings-row-copy">
                                     <strong>Sebelum jatuh tempo</strong>
-                                    <small>Pilih hari peringatan sebelum tenggat.</small>
                                 </div>
                                 <div className="notif-day-chips" role="group" aria-label="Pilih hari pengingat sebelum jatuh tempo">
                                     {BEFORE_DAY_OPTIONS.map(opt => {
@@ -225,8 +214,7 @@ export default function Settings({
 
                             <div className="settings-control-row">
                                 <div className="settings-row-copy">
-                                    <strong>Setelah lewat tenggat</strong>
-                                    <small>Pengingat lanjutan untuk tagihan terlambat.</small>
+                                    <strong>Setelah jatuh tempo</strong>
                                 </div>
                                 <div className="notif-day-chips" role="group" aria-label="Pilih hari pengingat terlambat">
                                     {OVERDUE_DAY_OPTIONS.map(opt => {
@@ -278,11 +266,11 @@ export default function Settings({
                     <section className="panel settings-card">
                         <div className="settings-section-head">
                             <div>
-                                <h2>Jadwal otomatis (Cron)</h2>
+                                <PanelTitle icon="kalender">Jadwal otomatis</PanelTitle>
                                 <p>
                                     {schedulerStatus.last_seen_at
-                                        ? `Detak terakhir ${formatDateTime(schedulerStatus.last_seen_at)}`
-                                        : 'Menunggu perintah schedule:work atau cron server'}
+                                        ? `Terakhir aktif ${formatDateTime(schedulerStatus.last_seen_at)}`
+                                        : 'Menunggu aktivasi di server'}
                                     {' · '}
                                     {mailDriver === 'log' ? 'Email mode log lokal' : `Email ${mailDriver.toUpperCase()} aktif`}
                                 </p>
@@ -292,84 +280,86 @@ export default function Settings({
                                 {schedulerStatus.active ? 'Aktif' : 'Belum berjalan'}
                             </span>
                         </div>
-
-                        <div className="cron-flat-list" role="list">
-                            {scheduleTasks.map(task => {
-                                const lastRun = schedulerStatus.runs?.[task.key];
-                                return <div key={task.key} className="cron-flat-row" role="listitem">
-                                    <div className="settings-row-copy">
-                                        <strong>{task.name}</strong>
-                                        <small>
-                                            {lastRun
-                                                ? `${formatDateTime(lastRun.ran_at)} · ${lastRun.summary}`
-                                                : 'Belum pernah dijalankan'}
-                                        </small>
-                                    </div>
-                                    <span className={`cron-time-text ${task.enabled ? '' : 'is-off'}`}>
-                                        {task.enabled ? `${task.time} WIB` : 'Nonaktif'}
-                                    </span>
-                                </div>;
-                            })}
-                        </div>
-
-                        <div className="settings-card-foot">
-                            <div className="cron-action-row">
-                                <button
-                                    type="button"
-                                    className="secondary-action cron-btn"
-                                    disabled={runningMode !== null}
-                                    onClick={() => triggerManualRun('dry_run')}
-                                >
-                                    <Search size={14} aria-hidden="true"/>
-                                    <span>{runningMode === 'dry_run' ? 'Memeriksa…' : 'Cek simulasi'}</span>
-                                </button>
-                                <button
-                                    type="button"
-                                    className="secondary-action cron-btn is-accent"
-                                    disabled={runningMode !== null}
-                                    onClick={() => triggerManualRun('send')}
-                                >
-                                    <Play size={14} aria-hidden="true"/>
-                                    <span>{runningMode === 'send' ? 'Menjalankan…' : 'Jalankan sekarang'}</span>
-                                </button>
-                            </div>
-                        </div>
-
-                        {simulation && <div className="cron-sim-inline" role="region" aria-label="Hasil simulasi pengingat">
-                            <div className="cron-sim-head">
-                                <strong>Hasil simulasi (tanpa mengirim notifikasi)</strong>
-                                <small>{formatDateTime(simulation.checked_at)}</small>
-                            </div>
-                            <p className="cron-sim-summary">
-                                Siap ditandai terlambat: <strong>{simulation.overdue_to_mark}</strong> · Pengingat penyewa hari ini: <strong>{simulation.reminders?.length || 0}</strong>
-                            </p>
-                            {simulation.reminders?.length > 0 && <ul className="cron-sim-flat">
-                                {simulation.reminders.map(item => (
-                                    <li key={`${item.invoice_id}-${item.stage_label}`}>
-                                        <span>
-                                            <strong>{item.tenant_name}{item.room_number ? ` · Kamar ${item.room_number}` : ''}</strong>
-                                            <small>{item.number} · {money(item.amount)} · {item.title}</small>
+                        <details className="disclosure">
+                            <summary>Jadwal, simulasi, dan pengiriman manual</summary>
+                            <div className="cron-flat-list" role="list">
+                                {scheduleTasks.map(task => {
+                                    const lastRun = schedulerStatus.runs?.[task.key];
+                                    return <div key={task.key} className="cron-flat-row" role="listitem">
+                                        <div className="settings-row-copy">
+                                            <strong>{task.name}</strong>
+                                            <small>
+                                                {lastRun
+                                                    ? `${formatDateTime(lastRun.ran_at)} · ${lastRun.summary}`
+                                                    : 'Belum pernah dijalankan'}
+                                            </small>
+                                        </div>
+                                        <span className={`cron-time-text ${task.enabled ? '' : 'is-off'}`}>
+                                            {task.enabled ? `${task.time} WIB` : 'Nonaktif'}
                                         </span>
-                                        <em className={item.already_sent ? 'is-sent' : 'is-ready'}>
-                                            {item.already_sent ? 'Sudah terkirim' : `${item.stage_label} · Siap kirim`}
-                                        </em>
-                                    </li>
-                                ))}
-                            </ul>}
-                            {simulation.owner_digest && <p className="cron-sim-digest-line">
-                                <strong>Ringkasan pemilik:</strong> {simulation.owner_digest.body}
-                                {simulation.owner_digest.already_sent && ' (sudah terkirim hari ini)'}
-                            </p>}
-                        </div>}
-
-                        <details className="cron-guide-clean">
-                            <summary>Panduan aktivasi cron di lokal & server produksi</summary>
-                            <div className="cron-guide-body">
-                                <p><strong>Laptop lokal:</strong> jalankan di terminal terpisah:</p>
-                                <code>php artisan schedule:work</code>
-                                <p><strong>Server VPS / cPanel:</strong> tambahkan 1 baris di crontab:</p>
-                                <code>* * * * * cd /path-ke-rumahijo &amp;&amp; php artisan schedule:run &gt;&gt; /dev/null 2&gt;&amp;1</code>
+                                    </div>;
+                                })}
                             </div>
+
+                            <div className="settings-card-foot">
+                                <div className="cron-action-row">
+                                    <button
+                                        type="button"
+                                        className="secondary-action cron-btn"
+                                        disabled={runningMode !== null}
+                                        onClick={() => triggerManualRun('dry_run')}
+                                    >
+                                        <Search size={14} aria-hidden="true"/>
+                                        <span>{runningMode === 'dry_run' ? 'Memeriksa…' : 'Cek simulasi'}</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="secondary-action cron-btn is-accent"
+                                        disabled={runningMode !== null}
+                                        onClick={() => triggerManualRun('send')}
+                                    >
+                                        <Play size={14} aria-hidden="true"/>
+                                        <span>{runningMode === 'send' ? 'Menjalankan…' : 'Jalankan sekarang'}</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            {simulation && <div className="cron-sim-inline" role="region" aria-label="Hasil simulasi pengingat">
+                                <div className="cron-sim-head">
+                                    <strong>Hasil simulasi (tanpa mengirim notifikasi)</strong>
+                                    <small>{formatDateTime(simulation.checked_at)}</small>
+                                </div>
+                                <p className="cron-sim-summary">
+                                    Siap ditandai terlambat: <strong>{simulation.overdue_to_mark}</strong> · Pengingat penyewa hari ini: <strong>{simulation.reminders?.length || 0}</strong>
+                                </p>
+                                {simulation.reminders?.length > 0 && <ul className="cron-sim-flat">
+                                    {simulation.reminders.map(item => (
+                                        <li key={`${item.invoice_id}-${item.stage_label}`}>
+                                            <span>
+                                                <strong>{item.tenant_name}{item.room_number ? ` · Kamar ${item.room_number}` : ''}</strong>
+                                                <small>{item.number} · {money(item.amount)} · {item.title}</small>
+                                            </span>
+                                            <em className={item.already_sent ? 'is-sent' : 'is-ready'}>
+                                                {item.already_sent ? 'Sudah terkirim' : `${item.stage_label} · Siap kirim`}
+                                            </em>
+                                        </li>
+                                    ))}
+                                </ul>}
+                                {simulation.owner_digest && <p className="cron-sim-digest-line">
+                                    <strong>Ringkasan pemilik:</strong> {simulation.owner_digest.body}
+                                    {simulation.owner_digest.already_sent && ' (sudah terkirim hari ini)'}
+                                </p>}
+                            </div>}
+
+                            <details className="cron-guide-clean">
+                                <summary>Panduan aktivasi cron di lokal & server produksi</summary>
+                                <div className="cron-guide-body">
+                                    <p><strong>Laptop lokal:</strong> jalankan di terminal terpisah:</p>
+                                    <code>php artisan schedule:work</code>
+                                    <p><strong>Server VPS / cPanel:</strong> tambahkan 1 baris di crontab:</p>
+                                    <code>* * * * * cd /path-ke-rumahijo &amp;&amp; php artisan schedule:run &gt;&gt; /dev/null 2&gt;&amp;1</code>
+                                </div>
+                            </details>
                         </details>
                     </section>
                 </div>
@@ -379,38 +369,11 @@ export default function Settings({
                         e.preventDefault();
                         themeForm.patch('/pemilik/pengaturan/tema', {preserveScroll: true});
                     }}>
-                        <div className="settings-section-head">
-                            <div>
-                                <h2>Tampilan</h2>
-                                <p>Mode warna untuk seluruh Portal Pemilik.</p>
-                            </div>
-                        </div>
-
-                        <div className="theme-option-list" role="radiogroup" aria-label="Pilih mode tema">
-                            {THEME_OPTIONS.map(({value, label, desc, Icon}) => {
-                                const selected = themeForm.data.theme === value;
-                                return <button
-                                    key={value}
-                                    type="button"
-                                    role="radio"
-                                    aria-checked={selected}
-                                    className={`theme-option-row ${selected ? 'is-selected' : ''}`}
-                                    onClick={() => themeForm.setData('theme', value)}
-                                >
-                                    <span className="theme-option-icon" aria-hidden="true">
-                                        <Icon size={16}/>
-                                    </span>
-                                    <span className="settings-row-copy">
-                                        <strong>{label}</strong>
-                                        <small>{desc}</small>
-                                    </span>
-                                    <span className="theme-option-radio" aria-hidden="true"/>
-                                </button>;
-                            })}
-                        </div>
+                        <PanelTitle icon="pengaturan">Tampilan</PanelTitle>
+                        <ThemeChoices form={themeForm}/>
 
                         <div className="settings-side-foot">
-                            <button type="submit" className="secondary-action cron-btn is-accent settings-side-submit" disabled={themeForm.processing}>
+                            <button type="submit" className="secondary-action settings-side-submit" disabled={themeForm.processing}>
                                 {themeForm.processing ? 'Menyimpan…' : 'Simpan tema'}
                             </button>
                         </div>
@@ -423,12 +386,9 @@ export default function Settings({
                             onSuccess: () => passwordForm.reset(),
                         });
                     }}>
-                        <div className="settings-section-head">
-                            <div>
-                                <h2>Keamanan</h2>
-                                <p>Ganti password akun (min. 8 karakter).</p>
-                            </div>
-                        </div>
+                        <h2>Ganti password</h2>
+                        <input type="text" autoComplete="username" value={user.email} readOnly hidden/>
+                        <p>Minimal 8 karakter.</p>
 
                         <div className="settings-password-fields">
                             <label className="field">
@@ -450,8 +410,8 @@ export default function Settings({
                         </div>
 
                         <div className="settings-side-foot">
-                            <button type="submit" className="secondary-action cron-btn is-accent settings-side-submit" disabled={passwordForm.processing}>
-                                {passwordForm.processing ? 'Memperbarui…' : 'Perbarui password'}
+                            <button type="submit" className="primary-action" disabled={passwordForm.processing}>
+                                {passwordForm.processing ? 'Memperbarui…' : 'Ubah password'}
                             </button>
                         </div>
                     </form>

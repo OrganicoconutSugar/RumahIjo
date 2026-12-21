@@ -37,15 +37,14 @@ export default function BatchPayment({invoices, totalAmount, qris, simulation}) 
         link.click();
     }
 
-    return <Layout user={portal.user} page="pembayaran">
+    return <Layout user={portal.user} page="pembayaran" title="Pembayaran gabungan">
         <Head title="Pembayaran Gabungan | RumahIjo"/>
         <div className="payments-page">
-            <Link className="payment-back" href="/penyewa/pembayaran">Ubah pilihan tagihan</Link>
+            <Link className="return-link" href="/penyewa/pembayaran">Ubah pilihan tagihan</Link>
             <div className="payment-detail-grid">
                 <section className="invoice-sheet">
                     <div className="invoice-sheet-heading">
                         <div>
-                            <span className="pay-eyebrow">RUMAHIJO / PEMBAYARAN GABUNGAN</span>
                             <h2>{invoices.length} tagihan sekaligus</h2>
                             <p>1 kali pindai QRIS dan 1 kali unggah bukti.</p>
                         </div>
@@ -73,15 +72,9 @@ export default function BatchPayment({invoices, totalAmount, qris, simulation}) 
                     </dl>
 
                     <dl className="invoice-facts">
-                        <div><dt>Jumlah tagihan</dt><dd>{invoices.length} tagihan</dd></div>
                         <div><dt>Atas nama</dt><dd>{portal.user.name}</dd></div>
                         <div><dt>Nomor tagihan</dt><dd>{invoices.map(invoice => invoice.number).join(', ')}</dd></div>
                     </dl>
-
-                    <div className="invoice-sheet-footer">
-                        <span>{invoices.length} tagihan dipilih</span>
-                        <strong>{money(totalAmount)}</strong>
-                    </div>
                 </section>
 
                 <div className="payment-action-area">
@@ -94,7 +87,7 @@ export default function BatchPayment({invoices, totalAmount, qris, simulation}) 
                     <section className="qris-payment">
                         <div className="payment-section-heading">
                             <span className="pay-eyebrow">LANGKAH 1</span>
-                            <h2>Pindai, lalu bayar sekaligus.</h2>
+                            <h2>Pindai QRIS</h2>
                             <p>{qris.payload ? 'Nominal gabungan sudah terisi otomatis saat QRIS dipindai.' : 'QRIS cadangan belum mengisi nominal otomatis. Bayar sesuai total gabungan di bawah.'}</p>
                         </div>
                         <div className="qris-payment-body">
@@ -109,8 +102,8 @@ export default function BatchPayment({invoices, totalAmount, qris, simulation}) 
                                 <span className="pay-muted">Nama penerima QRIS</span>
                                 <strong>{qris.merchant}</strong>
                                 {qris.payload
-                                    ? <button type="button" className="pay-download" onClick={downloadQr}>Unduh QR code</button>
-                                    : <a className="pay-download" href={qris.image} download>Unduh QR code</a>}
+                                    ? <button type="button" className="pay-download" onClick={downloadQr}>Unduh QRIS</button>
+                                    : <a className="pay-download" href={qris.image} download>Unduh QRIS</a>}
                             </div>
                         </div>
                     </section>
@@ -121,7 +114,7 @@ export default function BatchPayment({invoices, totalAmount, qris, simulation}) 
                     }}>
                         <div className="payment-section-heading">
                             <span className="pay-eyebrow">LANGKAH 2</span>
-                            <h2>Unggah bukti pembayaran.</h2>
+                            <h2>Unggah bukti pembayaran</h2>
                             <p>Cukup unggah 1 bukti pembayaran untuk seluruh {invoices.length} tagihan yang dipilih. Pemilik akan memverifikasi dana sebelum semuanya ditandai lunas.</p>
                         </div>
                         <label className="proof-upload">

@@ -1,6 +1,7 @@
 import React from 'react';
 import {Head, Link, router, useForm} from '@inertiajs/react';
-import OwnerLayout, {formatDate, money, OwnerIcon, StatusBadge} from './OwnerLayout.jsx';
+import OwnerLayout, {formatDate, money, StatusBadge} from './OwnerLayout.jsx';
+import {PanelTitle} from '../PortalUI.jsx';
 
 function TenancyEditorRow({tenancy}) {
     const form = useForm({
@@ -77,28 +78,22 @@ export default function TenantDetail({tenant, profile, completion, tenancies, in
     const hasActiveContract = tenancies.some(t => t.status === 'active');
     const fromRooms = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('from') === 'kamar';
 
-    return <OwnerLayout page={fromRooms ? 'kamar' : 'penyewa'} title={tenant.name} subtitle={`Kelengkapan biodata ${completion}% · ${tenant.email}`}>
+    return <OwnerLayout page={fromRooms ? 'kamar' : 'penyewa'} title={tenant.name} subtitle={`${tenant.email}`}>
         <Head title={`${tenant.name} | Portal Pemilik`}/>
 
-        <Link className="text-link" href={fromRooms ? '/pemilik/kamar' : '/pemilik/penyewa'}>
+        <Link className="return-link" href={fromRooms ? '/pemilik/kamar' : '/pemilik/penyewa'}>
             {fromRooms ? 'Kembali ke Kamar & Harga' : 'Kembali ke daftar penyewa'}
         </Link>
 
-        <div className="owner-grid-2" style={{marginTop: 14}}>
+        <div className="page-split">
             <form id="biodata-penyewa" className="panel" onSubmit={e => {
                 e.preventDefault();
                 bioForm.put(`/pemilik/penyewa/${tenant.id}/biodata`, {preserveScroll: true, onSuccess: () => bioForm.setData('nik', '')});
             }}>
                 <div className="panel-heading">
-                    <div className="panel-title-group">
-                        <OwnerIcon name="biodata" className="panel-title-icon"/>
-                        <div>
-                            <span className="eyebrow-label">PENCATATAN PEMILIK KOST</span>
-                            <h2>Biodata penyewa ({completion}%)</h2>
-                        </div>
-                    </div>
+                    <PanelTitle icon="biodata">Biodata penyewa</PanelTitle>
                     <StatusBadge status={completion === 100 ? 'paid' : 'pending'}>
-                        {completion === 100 ? 'Lengkap' : 'Belum lengkap'}
+                        {completion === 100 ? 'Lengkap' : `${completion}% lengkap`}
                     </StatusBadge>
                 </div>
 
@@ -128,14 +123,14 @@ export default function TenantDetail({tenant, profile, completion, tenancies, in
                     <textarea rows="3" required value={bioForm.data.origin_address} onChange={e => bioForm.setData('origin_address', e.target.value)}/>
                     {bioForm.errors.origin_address && <span className="error">{bioForm.errors.origin_address}</span>}
                 </label>
-
+                <h3 className="section-divider">Kontak darurat</h3>
                 <div className="form-grid">
-                    <label className="field">Nama kontak darurat<input required value={bioForm.data.emergency_name} onChange={e => bioForm.setData('emergency_name', e.target.value)}/>{bioForm.errors.emergency_name && <span className="error">{bioForm.errors.emergency_name}</span>}</label>
+                    <label className="field">Nama<input required value={bioForm.data.emergency_name} onChange={e => bioForm.setData('emergency_name', e.target.value)}/>{bioForm.errors.emergency_name && <span className="error">{bioForm.errors.emergency_name}</span>}</label>
                     <label className="field">Hubungan<input required value={bioForm.data.emergency_relation} onChange={e => bioForm.setData('emergency_relation', e.target.value)} placeholder="Orang tua / Wali / Saudara"/>{bioForm.errors.emergency_relation && <span className="error">{bioForm.errors.emergency_relation}</span>}</label>
                 </div>
 
                 <label className="field">
-                    Nomor HP kontak darurat
+                    Nomor HP
                     <input required value={bioForm.data.emergency_phone} onChange={e => bioForm.setData('emergency_phone', e.target.value)}/>
                     {bioForm.errors.emergency_phone && <span className="error">{bioForm.errors.emergency_phone}</span>}
                 </label>
@@ -145,12 +140,11 @@ export default function TenantDetail({tenant, profile, completion, tenancies, in
                 </button>
             </form>
 
-            <div className="owner-stack">
-                <section className="panel">
-                    <span className="eyebrow-label">DOKUMEN IDENTITAS PRIVAT</span>
-                    <h2>Salinan KTP penyewa</h2>
+            <div className="page-stack">
+                <details className="panel disclosure">
+                    <summary>KTP penyewa · {profile?.ktp_url ? 'Tersimpan' : 'Belum diunggah'}</summary>
                     {profile?.ktp_url ? <>
-                        <p>Dokumen disimpan secara privat dan diakses lewat tautan bertanda tangan 10 menit.</p>
+                        <p>Tautan pribadi ini berlaku 10 menit.</p>
                         {profile.ktp_is_image && <img className="biodata-ktp-image" src={profile.ktp_url} alt="Pratinjau KTP penyewa" loading="lazy" decoding="async"/>}
                         <a className="text-link" href={profile.ktp_url} target="_blank" rel="noopener noreferrer">
                             {profile.ktp_is_image ? 'Buka gambar KTP ukuran penuh' : 'Lihat PDF KTP'}
@@ -170,11 +164,10 @@ export default function TenantDetail({tenant, profile, completion, tenancies, in
                             {ktpForm.processing ? 'Mengunggah…' : 'Simpan KTP'}
                         </button>
                     </form>
-                </section>
+                </details>
 
                 <section className="panel">
-                    <span className="eyebrow-label">KONTRAK SEWA KAMAR</span>
-                    <h2>Riwayat & status kontrak</h2>
+                    <PanelTitle icon="kamar">Kontrak sewa</PanelTitle>
                     {tenancies.map(tenancy => <TenancyEditorRow key={tenancy.id} tenancy={tenancy}/>)}
                     {tenancies.length === 0 && <p>Penyewa ini belum memiliki kontrak kamar.</p>}
 
@@ -204,10 +197,9 @@ export default function TenantDetail({tenant, profile, completion, tenancies, in
                     </form>}
                 </section>
 
-                <section className="panel">
-                    <span className="eyebrow-label">KEAMANAN & AKSES AKUN</span>
-                    <h2>Kelola akses penyewa</h2>
-                    <p>Reset password akan menghasilkan password sementara baru dan mewajibkan penyewa mengganti password saat login berikutnya.</p>
+                <details className="panel disclosure">
+                    <summary>Akses akun · {tenant.is_active ? 'Aktif' : 'Nonaktif'}</summary>
+                    <p>Setelah reset, penyewa harus mengganti password sementara saat masuk.</p>
                     <div className="owner-actions-row">
                         <button
                             type="button"
@@ -224,15 +216,14 @@ export default function TenantDetail({tenant, profile, completion, tenancies, in
                             {tenant.is_active ? 'Nonaktifkan akun' : 'Aktifkan kembali akun'}
                         </button>
                     </div>
-                </section>
+                </details>
 
                 {invoices.length > 0 && <section className="panel">
                     <div className="panel-heading">
                         <div>
-                            <span className="eyebrow-label">TAGIHAN PENYEWA INI</span>
                             <h2>Riwayat tagihan</h2>
                         </div>
-                        <Link href="/pemilik/pembayaran">Kelola di Pembayaran</Link>
+                        <Link className="row-link" href="/pemilik/pembayaran">Semua tagihan</Link>
                     </div>
                     {invoices.slice(0, 6).map(inv => <div className="list-row" key={inv.id}>
                         <div>

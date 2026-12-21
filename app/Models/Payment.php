@@ -42,6 +42,12 @@ class Payment extends Model
 
     protected function casts(): array
     {
-        return ['is_simulation' => 'boolean', 'paid_at' => 'datetime', 'gross_amount' => 'integer'];
+        return [
+            'is_simulation' => 'boolean',
+            'paid_at' => 'datetime',
+            'expires_at' => 'datetime',
+            'gross_amount' => 'integer',
+            'raw_notification' => 'array',
+        ];
     }
 }

@@ -33,7 +33,11 @@ export default function TenantRoomGallery({ roomNumber, category, floor, photos 
     }
   }, [lightboxOpen]);
 
-  if (!activePhoto) return null;
+  if (!activePhoto) return <section className="panel">
+    <h2>Kamar {roomNumber}</h2>
+    <p>{category} · Lantai {floor}</p>
+    <p>Foto belum tersedia.</p>
+  </section>;
 
   function stepPhoto(delta) {
     setActiveIndex(current => (current + delta + visiblePhotos.length) % visiblePhotos.length);
@@ -84,11 +88,10 @@ export default function TenantRoomGallery({ roomNumber, category, floor, photos 
     >
       <div className="panel-heading tenant-room-gallery-head">
         <div>
-          <small>FOTO KAMAR {roomNumber}</small>
-          <h2>Tampilan Kamar {roomNumber}</h2>
+          <h2>Kamar {roomNumber}</h2>
+          <p>{category} · Lantai {floor}</p>
         </div>
         <div className="tenant-room-gallery-badges">
-          <span className="tenant-room-gallery-meta">{category} · Lantai {floor}</span>
           <span className="tenant-room-gallery-count" aria-live="polite" aria-atomic="true">
             {String(safeIndex + 1).padStart(2, '0')} / {String(visiblePhotos.length).padStart(2, '0')}
           </span>
@@ -117,7 +120,6 @@ export default function TenantRoomGallery({ roomNumber, category, floor, photos 
                 onError={() => setFailedSrcs(list => [...list, activePhoto.src])}
               />
             </button>
-            <span className="tenant-room-stage-pill">Kamar {roomNumber}</span>
             <button
               type="button"
               className="tenant-room-zoom-btn"
@@ -130,8 +132,7 @@ export default function TenantRoomGallery({ roomNumber, category, floor, photos 
 
           <div className="tenant-room-stage-bar">
             <p className="tenant-room-caption">
-              <strong>Kamar {roomNumber} · {activePhoto.label}</strong>
-              <span>{activePhoto.caption}</span>
+              <strong>{activePhoto.label}</strong>
             </p>
             {visiblePhotos.length > 1 && (
               <div className="tenant-room-nav" role="group" aria-label="Navigasi foto kamar">
@@ -177,10 +178,6 @@ export default function TenantRoomGallery({ roomNumber, category, floor, photos 
                     decoding="async"
                     onError={() => setFailedSrcs(list => [...list, photo.src])}
                   />
-                </span>
-                <span className="tenant-room-thumb-label">
-                  <small>{String(index + 1).padStart(2, '0')}</small>
-                  <strong>{photo.label}</strong>
                 </span>
               </button>
             );

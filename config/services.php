@@ -40,4 +40,11 @@ return [
         'model' => env('GEMINI_MODEL', 'gemini-2.5-flash'),
     ],
 
+    'mayar' => [
+        'api_key' => env('MAYAR_API_KEY'),
+        'webhook_token' => env('MAYAR_WEBHOOK_TOKEN'),
+        'sandbox' => filter_var(env('MAYAR_SANDBOX', true), FILTER_VALIDATE_BOOL),
+        'base_url' => env('MAYAR_BASE_URL'),
+    ],
+
 ];

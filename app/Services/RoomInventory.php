@@ -37,6 +37,17 @@ class RoomInventory
 
     public static function availability(): Collection
     {
-        return DB::table('rooms')->where('is_active', true)->select('number', 'status')->orderBy('number')->get();
+        return DB::table('rooms')
+            ->where('is_active', true)
+            ->orderBy('number')
+            ->get(['id', 'number', 'status', 'photos'])
+            ->map(static function (object $room): array {
+                $data = ['number' => $room->number, 'status' => $room->status];
+                if ($room->photos !== null) {
+                    $data['photos'] = RoomPhotos::present($room);
+                }
+
+                return $data;
+            });
     }
 }

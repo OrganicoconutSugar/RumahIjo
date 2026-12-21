@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { usePoll } from '@inertiajs/react';
+import { router, usePoll } from '@inertiajs/react';
 import { ArrowRight, ArrowUpRight, Home, Menu as MenuIcon, X, MessageCircle, Sparkle, Phone, MapPin, Mail } from './Icons3D';
 import './style.css';
 import './roomCards.css';
@@ -10,7 +10,7 @@ import RoomCard from './RoomCard';
 import RoomHoverPreview from './RoomHoverPreview';
 import FurnitureCards from './FurnitureCards';
 import VisitorChat from './VisitorChat';
-import { roomPhotos } from './roomPhotos';
+import { roomPhotos, roomUpdateChannel } from './roomPhotos';
 
 const HouseViewer = lazy(() => import('./HouseViewer3D'));
 const RoomDetailsDialog = lazy(() => import('./RoomDetailsDialog'));
@@ -45,11 +45,19 @@ function PlanCards({rooms,onChoose}){
  return <div className="plans">{plans.map(([n,title,desc,price])=><article className="plan" key={n}><span className="plan-num">{n} / 03</span><h3>{title}</h3><p>{desc}</p><button className="plan-bottom" onClick={()=>onChoose(title)} aria-label={'Tanyakan kamar '+title}><span>{price}</span><ArrowUpRight size={20}/></button></article>)}</div>
 }
 export default function App({roomTypes=[], availability=[], loggedIn=false, dashboardUrl="/penyewa/dashboard"}){
- usePoll(30000,{only:['roomTypes','availability']},{background:'pause',mode:'rest'});
+ usePoll(5000, {only: ['roomTypes', 'availability']}, {background: 'pause', mode: 'rest'});
+ useEffect(() => {
+  if (!window.BroadcastChannel) return;
+  const channel = new BroadcastChannel(roomUpdateChannel);
+  channel.onmessage = () => router.reload({only: ['availability']});
+  return () => channel.close();
+ }, []);
  const rooms=getLandingRooms(roomTypes,roomPhotos);
- const inventory=getLandingAvailability(availability);const roomFilters=['Semua','Kosong','Terisi',...new Set(inventory.map(room=>room.status).filter(status=>!['Kosong','Terisi'].includes(status)))];const [nav,setNav]=useState(false),[active,setActive]=useState('kostku'),[filter,setFilter]=useState('Semua'),[roomFilter,setRoomFilter]=useState('Semua'),[message,setMessage]=useState('');
+ const inventory=getLandingAvailability(availability, roomPhotos);const roomFilters=['Semua','Kosong','Terisi',...new Set(inventory.map(room=>room.status).filter(status=>!['Kosong','Terisi'].includes(status)))];const [nav,setNav]=useState(false),[active,setActive]=useState('kostku'),[filter,setFilter]=useState('Semua'),[roomFilter,setRoomFilter]=useState('Semua'),[message,setMessage]=useState('');
  const [selectedRoom,setSelectedRoom]=useState(null);
- const [hoveredRoom,setHoveredRoom]=useState(null);
+ const [hoveredNumber, setHoveredNumber] = useState(null);
+ const hoveredRoom = inventory.find(room => room.id === hoveredNumber);
+ const previewPhotos = hoveredRoom?.photos ?? roomPhotos;
  const previewRef=useRef(null);const pointerPos=useRef({x:0,y:0});
  function computePreviewPos(clientX,clientY){
   const el=previewRef.current;
@@ -64,10 +72,10 @@ export default function App({roomTypes=[], availability=[], loggedIn=false, dash
   pointerPos.current=pos;
   if(previewRef.current)previewRef.current.style.transform=`translate3d(${pos.x}px,${pos.y}px,0)`;
  }
- function enterRoom(room,e){if(e.pointerType==='touch')return;positionPreview(e.clientX,e.clientY);setHoveredRoom(room);}
+ function enterRoom(room,e){if(e.pointerType==='touch')return;positionPreview(e.clientX,e.clientY);setHoveredNumber(room.id);}
  function moveRoom(e){if(e.pointerType==='touch')return;positionPreview(e.clientX,e.clientY);}
- function leaveRoom(){setHoveredRoom(null);}
- useEffect(()=>{if(!hoveredRoom)return;const hide=()=>setHoveredRoom(null);window.addEventListener('scroll',hide,{passive:true});window.addEventListener('blur',hide);return()=>{window.removeEventListener('scroll',hide);window.removeEventListener('blur',hide)}},[hoveredRoom]);
+ function leaveRoom(){setHoveredNumber(null);}
+ useEffect(()=>{if(!hoveredNumber)return;const hide=()=>setHoveredNumber(null);window.addEventListener('scroll',hide,{passive:true});window.addEventListener('blur',hide);return()=>{window.removeEventListener('scroll',hide);window.removeEventListener('blur',hide)}},[hoveredNumber]);
  useEffect(()=>{let observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)setActive(e.target.id)}),{rootMargin:'-25% 0px -60% 0px'});document.querySelectorAll('main section[id]').forEach(s=>observer.observe(s));return()=>observer.disconnect()},[]);
  const links=[['kostku','Kostku'],['property','Property'],['menu','Menu'],['contact','Contact']];
  function contactFromDialog(inquiry){setMessage(inquiry);setSelectedRoom(null);requestAnimationFrame(()=>document.querySelector('#contact').scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));}
@@ -80,5 +88,5 @@ export default function App({roomTypes=[], availability=[], loggedIn=false, dash
  <section id="property" className="property section"><div className="section-top"><div><span className="section-label">KENALAN DENGAN RUMAHIJO</span><TypingHeading/></div><p>Setiap orang punya cara sendiri untuk merasa di rumah. Temukan ruang yang sesuai dengan kebutuhanmu.</p></div><div className="section-row"><div><span className="mini-heading">PILIHAN KAMAR</span></div><div className="filters" aria-label="Filter properti">{['Semua',...rooms.map(r=>r.type)].map(f=><button className={filter===f?'selected':''} onClick={()=>setFilter(f)} key={f}>{f}</button>)}</div></div><div className="property-grid">{rooms.filter(r=>filter==='Semua'||r.type===filter).map(r=><RoomCard key={r.id} room={r} suspended={Boolean(selectedRoom)} onOpen={setSelectedRoom} onContact={selectType}/>)}</div><FurnitureCards/></section>
  <section id="menu" className="menu-section section"><div className="menu-intro"><div><span className="section-label">HARGA SEWA BULANAN</span><h2>Pilih ruang,<br/><span>sesuaikan kebutuhan.</span></h2></div><p>Tiga pilihan kamar dengan harga yang jelas, mulai dari ruang kosongan sampai kamar full.</p></div><PlanCards rooms={rooms} onChoose={selectPlan}/><div className="availability"><div className="availability-head"><div><span className="section-label">KETERSEDIAAN KAMAR</span><h2>Cari <span>ruangmu.</span></h2><p>{describeAvailableRooms(inventory)}</p></div><div className="room-stats"><div><strong>{inventory.filter(x=>x.status==='Kosong').length.toString().padStart(2,'0')}</strong><span><i className="status-dot empty"/> Kosong</span></div><div><strong>{inventory.filter(x=>x.status!=='Kosong').length.toString().padStart(2,'0')}</strong><span><i className="status-dot occupied"/> Terisi</span></div></div></div><div className="room-toolbar"><span>NOMOR KAMAR</span><div className="filters">{roomFilters.map(f=><button key={f} className={roomFilter===f?'selected':''} onClick={()=>setRoomFilter(f)}>{f}</button>)}</div></div><div className="rooms" onPointerLeave={leaveRoom}>{inventory.filter(r=>roomFilter==='Semua'||r.status===roomFilter).map(r=><div key={r.id} className={'room-slot '+(r.status!=='Kosong'?'is-taken':'')} onPointerEnter={e=>enterRoom(r,e)} onPointerMove={moveRoom} onPointerLeave={leaveRoom}><button className={'room '+(r.status!=='Kosong'?'taken':'')} disabled={r.status!=='Kosong'} onClick={()=>selectRoom(r.id)}><span className="room-top"><span>{r.id}</span><Home size={26}/></span><small><i className={'status-dot '+(r.status==='Kosong'?'empty':'occupied')}/>{r.status}</small></button></div>)}</div><p className="room-hint">Pilih kamar yang kosong untuk menanyakan detailnya. <ArrowRight size={15}/></p></div></section>
  <section id="contact" className="contact-section section"><div className="contact-copy"><span className="section-label">MARI BERKENALAN</span><ContactHeading/><p>Punya pertanyaan tentang RumahIjo? Tinggalkan pesan dan mari temukan ruang yang tepat untukmu.</p><div className="contact-details"><a className="contact-item" href="https://wa.me/6285117473635" target="_blank" rel="noopener noreferrer"><Phone size={38}/><span className="contact-item-body"><span className="contact-item-label">WHATSAPP</span><strong>0851-1747-3635</strong></span><ArrowUpRight size={17}/></a><a className="contact-item" href="https://www.google.com/maps/search/?api=1&amp;query=-2.95780556%2C104.73394444" target="_blank" rel="noopener noreferrer"><MapPin size={38}/><span className="contact-item-body"><span className="contact-item-label">LOKASI</span><strong>KM 4,5, Palembang</strong></span><ArrowUpRight size={17}/></a><a className="contact-item" href="mailto:fairuzharits@gmail.com"><Mail size={38}/><span className="contact-item-body"><span className="contact-item-label">EMAIL</span><strong>fairuzharits@gmail.com</strong></span><ArrowUpRight size={17}/></a></div></div><form className="contact-form" onSubmit={submit}><div className="form-title"><div><span className="section-label">KIRIM PESAN</span><h3>Ada yang ingin ditanyakan?</h3></div><div className="form-icon"><MessageCircle size={21}/></div></div><label>Nama<input required name="nama" placeholder="Nama lengkapmu"/></label><label>No. HP<input required name="telepon" type="tel" placeholder="Nomor yang bisa dihubungi"/></label><label>Pesan<textarea required name="pesan" rows="4" value={message} onChange={e=>setMessage(e.target.value)} placeholder="Ceritakan kebutuhanmu di sini"/></label><button className="primary form-button" type="submit">Chat via WhatsApp <ArrowUpRight size={18}/></button><small>Pesan akan terbuka di WhatsApp untuk diperiksa sebelum dikirim.</small></form></section></main>
- <footer><div className="footer-location"><div className="location-head"><div><span className="section-label">LOKASI RUMAHIJO</span><h2>Temukan kami di sini.</h2><p>KM 4,5, Palembang</p></div><a className="footer-map" href="https://www.google.com/maps/search/?api=1&amp;query=-2.95780556%2C104.73394444" target="_blank" rel="noopener noreferrer">Buka di Google Maps <ArrowUpRight size={16}/></a></div><iframe title="Peta lokasi RumahIjo di KM 4,5 Palembang" src="https://maps.google.com/maps?q=-2.95780556%2C104.73394444&amp;z=17&amp;output=embed" loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen></iframe></div><div className="footer-bottom"><span>© 2026 RumahIjo. Semua hak dilindungi.</span><span>MADE FOR FEELING AT HOME</span></div></footer><VisitorChat suspended={Boolean(selectedRoom)}/><RoomHoverPreview room={selectedRoom?null:hoveredRoom} photos={roomPhotos} previewRef={previewRef} positionRef={pointerPos}/>{selectedRoom&&<Suspense fallback={null}><RoomDetailsDialog key={selectedRoom.id} room={selectedRoom} inventory={inventory} onClose={()=>setSelectedRoom(null)} onContact={contactFromDialog}/></Suspense>}</>
+ <footer><div className="footer-location"><div className="location-head"><div><span className="section-label">LOKASI RUMAHIJO</span><h2>Temukan kami di sini.</h2><p>KM 4,5, Palembang</p></div><a className="footer-map" href="https://www.google.com/maps/search/?api=1&amp;query=-2.95780556%2C104.73394444" target="_blank" rel="noopener noreferrer">Buka di Google Maps <ArrowUpRight size={16}/></a></div><iframe title="Peta lokasi RumahIjo di KM 4,5 Palembang" src="https://maps.google.com/maps?q=-2.95780556%2C104.73394444&amp;z=17&amp;output=embed" loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen></iframe></div><div className="footer-bottom"><span>© 2026 RumahIjo. Semua hak dilindungi.</span><span>MADE FOR FEELING AT HOME</span></div></footer><VisitorChat suspended={Boolean(selectedRoom)}/><RoomHoverPreview key={previewPhotos.map(photo => photo.id).join(',')} room={selectedRoom?null:hoveredRoom} photos={previewPhotos} previewRef={previewRef} positionRef={pointerPos}/>{selectedRoom&&<Suspense fallback={null}><RoomDetailsDialog key={selectedRoom.id} room={selectedRoom} inventory={inventory} onClose={()=>setSelectedRoom(null)} onContact={contactFromDialog}/></Suspense>}</>
 }

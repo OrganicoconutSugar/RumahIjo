@@ -1,12 +1,13 @@
 import React, {useState} from 'react';
 import {Link, router, usePage} from '@inertiajs/react';
 import {Moon, Sun} from 'lucide-react';
-import TypingGreeting from '../TypingGreeting.jsx';
+import {DashboardHeading} from '../DashboardOverview.jsx';
 import FlashToast from '../FlashToast.jsx';
 import NotificationMenu from '../NotificationMenu.jsx';
 import '../portal.css';
 import '../portal-theme.css';
 import './owner.css';
+import '../portal-pages.css';
 
 export const money = value => 'Rp' + Number(value || 0).toLocaleString('id-ID');
 
@@ -120,7 +121,7 @@ export default function OwnerLayout({page, title, subtitle, children}) {
 
     const currentLabel = title || navLinks.find(item => item[1] === page)?.[3] || 'Portal Pemilik';
 
-    return <main className="portal owner-portal" data-theme={theme}>
+    return <main className={page === 'dashboard' ? 'portal owner-portal portal-dashboard' : 'portal owner-portal portal-dashboard portal-pages'} data-theme={theme}>
         <button className="menu-toggle" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-label={menu ? 'Tutup menu' : 'Buka menu'}>
             <span aria-hidden="true">☰</span> Menu
         </button>
@@ -165,11 +166,10 @@ export default function OwnerLayout({page, title, subtitle, children}) {
 
         <section className="portal-content">
             <header className="portal-header">
-                <div>
-                    <span className="header-crumb">RumahIjo <span>/</span> Pemilik <span>/</span> {currentLabel}</span>
-                    <h1>{page === 'dashboard' ? <TypingGreeting name={user.name.split(' ')[0]}/> : currentLabel}</h1>
-                    <p>{subtitle || (page === 'dashboard' ? 'Pantau kamar, penyewa, pembayaran, dan tiket dalam satu tempat.' : 'Kelola operasional kost RumahIjo dengan rapi dan transparan.')}</p>
-                </div>
+            {page === 'dashboard' ? <DashboardHeading title="Dashboard pemilik"/> : <div className="home-heading">
+                <h1>{currentLabel}</h1>
+                {subtitle && <p>{subtitle}</p>}
+            </div>}
                 <div className="header-tools">
                     <button type="button" className="theme-toggle" onClick={toggleTheme} aria-pressed={isDark} aria-label={isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}>
                         {isDark ? <Sun size={15} aria-hidden="true"/> : <Moon size={15} aria-hidden="true"/>}

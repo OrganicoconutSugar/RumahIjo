@@ -1,0 +1,792 @@
+/* Shared surfaces for owner and tenant workspaces. Overview styles live in dashboard.css. */
+.portal.portal-pages {
+    --space: clamp(16px, 1.6vw, 22px);
+    --muted: var(--home-muted);
+    --page-pad: var(--home-pad);
+}
+
+.portal-pages .portal-content {
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.55;
+}
+.portal-pages :is(.page-stack, .page-split, .settings-workspace, .calendar-layout, .settings-main-col, .settings-side-col) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space);
+    min-width: 0;
+}
+.portal-pages .page-split { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); }
+.portal-pages :is(.page-split.profile-info, .page-split.room-info, .settings-workspace) {
+    grid-template-columns: minmax(0, 1.4fr) minmax(310px, 1fr);
+}
+.portal.portal-pages :is(.panel, .utility-panel, .invoice-sheet, .payment-timeline, .payment-proof-form, .qris-payment, .payment-status-panel) {
+    min-width: 0;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 20px;
+    margin: 0;
+    box-shadow: none;
+    padding: var(--page-pad);
+    overflow-wrap: anywhere;
+}
+.portal-pages .portal-content :is(h2, h3, strong) { font-weight: 600; }
+.portal-pages .portal-content :is(.panel, .payments-page, .dialog-body, .room-rates) h2 {
+    font-size: 19px;
+    letter-spacing: -.025em;
+    font-weight: 600;
+    line-height: 1.35;
+    margin: 0;
+}
+.portal-pages .panel p, .portal-pages .dialog-body p { color: var(--home-muted); margin: 7px 0 0; }
+.portal-pages :is(.panel, .dialog-body) .error { color: var(--home-alert); }
+.portal-pages h2.panel-title, .portal-pages .panel-heading, .dialog-body > header, .dialog-actions, .status-edit, .week-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+.portal-pages .panel-heading, .dialog-body > header, .dialog-actions, .week-heading {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin: 0 0 18px;
+}
+.portal-pages .panel-heading p { font-size: 13px; }
+.portal-pages .panel-title .icon-3d { width: 38px; height: 38px; margin: -3px 0 -3px -4px; }
+.portal-pages .icon-3d { box-shadow: none; filter: none; }
+.portal-pages .section-divider {
+    margin: 24px 0 12px;
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+    font-size: 16px;
+    letter-spacing: -.01em;
+}
+.portal-pages .portal-summary, .room-rates, .portal-pages .payment-summary {
+    border-radius: 20px;
+    background: var(--home-paper);
+}
+.portal-pages .portal-summary, .room-rates {
+    display: flex;
+    align-items: center;
+    padding: 24px var(--page-pad);
+    gap: var(--space);
+}
+.portal-summary > div { flex: 1; min-width: 0; }
+.portal-pages .portal-summary > .icon-3d { width: 68px; height: 68px; margin: -4px; }
+.portal.portal-pages .portal-summary h2 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 0;
+    font-size: clamp(20px, 1.65vw, 24px);
+    line-height: 1.32;
+    letter-spacing: -.035em;
+    gap: 5px 12px;
+}
+.portal-summary p { color: var(--home-muted); font-size: 14px; margin: 5px 0 0; }
+.portal-pages .portal-content .badge {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0;
+    width: fit-content;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.45;
+}
+.portal-pages[data-theme=light] :is(.badge.unpaid, .badge.pending, .badge.in_progress, .badge.open) { color: #805814; }
+.portal.portal-pages :is(.primary-action, .pay-button, .secondary-action, .row-action) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 18px;
+    min-height: 44px;
+    border-radius: 12px;
+    line-height: 1.4;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+    box-shadow: none;
+}
+.portal.portal-pages :is(.primary-action, .pay-button) {
+    border: 1px solid transparent;
+    color: var(--home-ink);
+    background: var(--home-accent);
+}
+.portal-pages .portal-content :is(.secondary-action, .row-action) {
+    color: var(--home-accent);
+    background: var(--surface);
+    border: 1px solid var(--home-rule);
+}
+.portal-pages .portal-content .row-action { min-height: 37px; padding: 7px 14px; font-size: 13px; margin: 0; }
+.portal.portal-pages .portal-summary .primary-action, .portal-pages .chat-form .primary-action { margin: 0; }
+.portal-pages .portal-content :is(.primary-action, .pay-button, .secondary-action, .row-action):disabled { opacity: .55; cursor: not-allowed; }
+.portal-pages :is(.row-link, .return-link, .text-link) {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--home-accent);
+    font-weight: 600;
+}
+.portal-pages .return-link { margin: 0 0 16px; }
+.portal-pages .return-link::before, .portal-pages .row-link::after, .activity-log summary::after, .disclosure > summary::after {
+    content: '';
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border: solid currentColor;
+    border-width: 1.5px 1.5px 0 0;
+    transform: rotate(45deg);
+}
+.portal-pages .return-link::before { transform: rotate(-135deg); }
+.portal-pages .row-link:is(a):hover, .portal-pages .return-link:hover { text-decoration: underline; }
+.portal-pages .portal-content :is(.secondary-action, .row-action, .owner-chips button:not([aria-pressed=true])):hover { background: var(--surface-soft); }
+.portal-pages .portal-content :is(.primary-action, .pay-button):not(:disabled):hover {
+    background: color-mix(in srgb, var(--home-accent) 82%, var(--text));
+}
+
+/* Fields and dialogs */
+.portal-pages .portal-content .field {
+    font-weight: 500;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text);
+    margin-top: 16px;
+    min-width: 0;
+}
+.portal-pages .portal-content :is(.field input, .field select, .field textarea, .chat-form textarea, .owner-search, .compact-select) {
+    min-width: 0;
+    min-height: 44px;
+    max-width: 100%;
+    color: var(--text);
+    background: var(--surface);
+    padding: 10px 12px;
+    border-radius: 11px;
+    border: 1px solid var(--home-rule);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 400;
+}
+.portal-pages .field :is(input, textarea, select) { width: 100%; margin-top: 6px; display: block; }
+.portal-pages :is(input, textarea)::placeholder { color: var(--muted); opacity: 1; }
+.portal-pages .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+.portal-pages input[type=file] { overflow: hidden; text-overflow: ellipsis; }
+.portal-pages .portal-content .owner-search { width: min(300px, 100%); background: var(--page); border-color: var(--border); }
+.portal-pages .owner-table-wrap, .portal-pages .form-grid > * { min-width: 0; }
+.portal-pages :is(button, a, input, textarea, select, summary):focus-visible { outline: 3px solid var(--home-accent); outline-offset: 2px; }
+.portal-pages .portal-dialog {
+    width: min(585px, calc(100% - 32px));
+    max-height: 90dvh;
+    border: 0;
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 22px;
+    padding: 0;
+    overscroll-behavior: contain;
+}
+.portal-pages .portal-dialog.is-wide { width: min(1040px, calc(100% - 32px)); }
+.portal-pages .portal-dialog::backdrop { background: rgb(15 36 21 / .46); }
+.portal-pages .dialog-body { padding: var(--page-pad); }
+.dialog-body > header { flex-wrap: nowrap; margin-bottom: 12px; }
+.dialog-body > header h2 { overflow-wrap: anywhere; }
+.dialog-body > header button, .portal-pages .add-event {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    flex: none;
+    color: var(--home-accent);
+    background: var(--page);
+    border-radius: 50%;
+    border: none;
+}
+.portal-pages .dialog-actions { padding-top: 16px; border-top: 1px solid var(--border); margin: 22px 0 0; }
+.portal-pages .dialog-body .bill-step { margin-top: 0; }
+.portal-pages .dialog-body .bill-builder-grid { grid-template-columns: minmax(0, 1.5fr) minmax(285px, 1fr); gap: var(--space); }
+.portal-pages .dialog-body .bill-builder-summary { position: static; background: var(--home-paper); }
+.portal-pages .dialog-body .owner-actions-row { align-items: center; }
+.portal-pages .disclosure > summary, .portal-pages .activity-log summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+}
+.portal-pages :is(.disclosure, .activity-log) summary::-webkit-details-marker { display: none; }
+.portal-pages :is(.disclosure, .activity-log) summary::after { margin-right: 5px; color: var(--home-muted); }
+.portal-pages :is(.disclosure[open] > summary, .activity-log details[open] > summary)::after { transform: rotate(135deg); }
+.portal-pages .disclosure[open] > summary { margin-bottom: 16px; }
+.portal-pages :is(.panel-heading, h2, .settings-section-head) + .disclosure { margin-top: 16px; }
+
+/* Sharing the same switch controls keeps settings consistent even on direct visits. */
+.settings-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 15px 0;
+    border-top: 1px solid var(--border);
+    cursor: pointer;
+}
+
+.settings-toggle-row:first-child {
+    padding-top: 4px;
+    border-top: 0;
+}
+
+.settings-toggle-row:last-child {
+    padding-bottom: 0;
+}
+.settings-switch {
+    position: relative;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+}
+
+.settings-switch input {
+    position: absolute;
+    opacity: 0;
+    width: 44px;
+    height: 26px;
+    margin: 0;
+    cursor: pointer;
+}
+
+.settings-switch-track {
+    width: 44px;
+    height: 26px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--muted) 28%, var(--page));
+    border: 1px solid var(--border);
+    position: relative;
+    transition: background-color .18s ease, border-color .18s ease;
+}
+
+.settings-switch-track::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform .18s ease;
+}
+
+.settings-switch input:checked + .settings-switch-track {
+    background: #355f41;
+    border-color: #355f41;
+}
+
+.settings-switch input:checked + .settings-switch-track::after {
+    transform: translateX(18px);
+}
+
+.settings-switch input:focus-visible + .settings-switch-track {
+    outline: 3px solid #4c7956;
+    outline-offset: 2px;
+}
+
+.portal[data-theme=dark] .settings-switch input:checked + .settings-switch-track {
+    background: #8cc084;
+    border-color: #8cc084;
+}
+
+.portal[data-theme=dark] .settings-switch input:checked + .settings-switch-track::after {
+    background: #14261a;
+}
+.portal-pages .theme-choices {
+    margin-top: 18px;
+    display: flex;
+    align-items: stretch;
+    padding: 4px;
+    gap: 4px;
+    background: var(--page);
+    border-radius: 12px;
+}
+.portal-pages .theme-choices label {
+    flex: 1;
+    position: relative;
+    padding: 10px 2px;
+    border-radius: 9px;
+    color: var(--home-muted);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+}
+.theme-choices input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.portal-pages .theme-choices label:has(:checked) { background: var(--home-accent); color: var(--home-ink); }
+.portal-pages .theme-choices label:has(:focus-visible) { outline: 2px solid var(--home-accent); outline-offset: 2px; }
+.portal-pages .settings-card .settings-section-head { flex-wrap: wrap; }
+.portal-pages .settings-card .settings-card-foot { flex-wrap: wrap; }
+.portal-pages .settings-toggle-row strong { font-size: 14px; }
+.portal-pages .settings-password-fields .field:first-child { margin-top: 0; }
+.portal-pages .settings-shell { margin: 0; }
+
+/* Room inventory and rates */
+.room-rates .panel-title { max-width: 190px; }
+.room-rates button {
+    flex: 1;
+    display: grid;
+    grid-template-columns: auto max-content;
+    gap: 1px 12px;
+    background: none;
+    color: var(--text);
+    text-align: start;
+    border: 0;
+    border-left: 1px solid var(--home-rule);
+    padding: 2px 4px 2px var(--space);
+}
+.room-rates button > span:first-child { font-size: 13px; color: var(--home-muted); }
+.room-rates button strong { font-size: 20px; letter-spacing: -.035em; grid-column: 1; }
+.room-rates button:hover .row-link { text-decoration: underline; }
+.room-rates .row-link { grid-row: 1 / 3; grid-column: 2; }
+.portal-pages .room-inventory-toolbar { margin-top: 18px; border-bottom: 0; }
+.portal-pages .room-floor-filter { flex-wrap: wrap; }
+.portal-pages .room-floor-filter button { font-weight: 500; box-shadow: none; }
+.portal-pages .room-floor-filter .is-active { font-weight: 600; }
+.unit-row {
+    display: grid;
+    grid-template-columns: minmax(155px, 1.15fr) minmax(120px, 1fr) minmax(155px, 1.35fr) minmax(115px,.8fr) auto;
+    align-items: center;
+    gap: 12px;
+    border-top: 1px solid var(--border);
+    padding: 16px 0;
+    font-size: 14px;
+}
+.unit-row:last-child { padding-bottom: 0; }
+.unit-label { display: flex; align-items: center; gap: 14px; }
+.unit-number {
+    display: grid;
+    place-items: center;
+    min-width: 52px;
+    height: 42px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--home-room);
+    color: var(--home-ink);
+    font-size: 15px;
+}
+.unit-number.is-available { background: var(--home-available); color: var(--text); border: 1px dashed var(--home-room); }
+.unit-number.is-maintenance { color: var(--text); background: var(--home-repair); }
+.portal-pages .unit-row small, .portal-pages .owner-table td small, .portal-pages .owner-inline-note {
+    display: block;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--home-muted);
+    margin-top: 2px;
+    line-height: 1.55;
+    white-space: normal;
+}
+.portal-pages .unit-row .unit-price small { display: inline; }
+.portal-pages .room-status-pill { justify-self: start; font-weight: 500; font-size: 12px; min-height: 28px; }
+
+/* Lists and filters */
+.portal-pages .room-inventory-toolbar, .portal-pages .panel > .owner-chips {
+    margin: 18px 0;
+    padding: 0;
+    border: 0;
+}
+.portal-pages .owner-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    overflow: visible;
+}
+.portal-pages .owner-chips button {
+    display: inline-flex;
+    gap: 7px;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--home-muted);
+    min-height: 38px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.35;
+    border-radius: 10px;
+}
+.portal-pages .owner-chips button[aria-pressed=true] {
+    background: var(--home-accent);
+    color: var(--home-ink);
+    border-color: var(--home-accent);
+}
+.portal-pages .owner-chips .chip-count {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    color: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: inherit;
+    opacity: .95;
+}
+.portal-pages .due-countdown-pill.is-compact { max-width: 100%; white-space: normal; display: flex; width: fit-content; }
+.portal-pages .owner-table-wrap { border: none; border-radius: 0; }
+.portal-pages .owner-table { table-layout: fixed; width: 100%; }
+.portal-pages .owner-table th, .portal-pages .invoice-table-head {
+    font-weight: 500;
+    font-size: 13px;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--home-muted);
+    white-space: normal;
+    background: var(--page);
+    border: 0;
+    padding: 11px 10px;
+}
+.portal-pages .owner-table th:first-child { border-radius: 10px 0 0 10px; width: 30%; }
+.portal-pages .owner-table th:last-child { border-radius: 0 10px 10px 0; width: 100px; }
+.portal-pages .owner-table td {
+    padding: 16px 10px;
+    line-height: 1.45;
+    font-size: 14px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.portal-pages .owner-table td:last-child { text-align: right; }
+.portal-pages .owner-table .owner-user-cell { min-width: 0; }
+.portal-pages .owner-user-cell strong { font-size: 14px; }
+.portal-pages .owner-table .owner-progress { min-width: 0; flex-wrap: wrap; }
+.portal-pages .owner-table .owner-user-cell small { overflow-wrap: anywhere; }
+.portal-pages .roster th:first-child { width: 33%; }
+.portal-pages .roster th:nth-child(2) { width: 18%; }
+.portal-pages .bill-list th:first-child { width: 21%; }
+.portal-pages .bill-list th:nth-child(2) { width: 19%; }
+.portal-pages .bill-list th:nth-child(4) { width: 15%; }
+.portal-pages .owner-table td[colspan] { text-align: center; padding-block: 40px; }
+.portal-pages .compact-label { display: none; }
+.portal-pages :is(.owner-empty, .page-empty) {
+    background: none;
+    border-radius: 0;
+    border: 0;
+    border-top: 1px solid var(--border);
+    text-align: left;
+    color: var(--home-muted);
+    padding: 20px 0 0;
+    font-size: 14px;
+    margin-top: 18px;
+}
+.portal-pages .ticket-line, .portal-pages .activity-log summary {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) 150px 135px;
+    gap: 12px;
+    align-items: center;
+    padding: 19px 0;
+    border-top: 1px solid var(--border);
+    font-size: 14px;
+}
+.portal-pages .ticket-line.compact { grid-template-columns: minmax(0, 1fr) auto; }
+.portal-pages .panel-title + .ticket-line { margin-top: 18px; }
+.portal-pages .ticket-line p { margin: 3px 0 0; }
+.portal-pages .ticket-line :is(time, .badge) { justify-self: end; }
+.portal-pages .ticket-line time, .activity-log summary :is(span, time) { color: var(--home-muted); font-size: 13px; font-weight: 400; }
+.portal-pages .ticket-line:hover strong, .activity-log summary:hover strong { color: var(--home-accent); text-decoration: underline; }
+.portal-pages .activity-log summary { grid-template-columns: 165px minmax(0, 1.3fr) minmax(0, 1fr) auto; }
+.activity-log time { display: inline-flex; align-items: center; gap: 10px; }
+.activity-log time::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--home-room); }
+.portal-pages .log-detail { padding: 14px; margin-bottom: 14px; border-radius: 10px; color: var(--muted); background: var(--page); font-size: 13px; }
+.portal-pages .chat-panel { max-width: 1020px; }
+.portal-pages .chat-list { display: grid; gap: 16px; padding: var(--space); margin-block: 20px; background: var(--page); border-radius: 16px; }
+.portal-pages .chat-list .bubble { margin: 0; min-width: 0; max-width: min(85%, 560px); justify-self: start; background: var(--surface); border-radius: 4px 16px 16px 16px; padding: 14px 18px; }
+.portal-pages .chat-list .mine { justify-self: end; background: var(--home-paper); border-radius: 16px 4px 16px 16px; }
+.portal-pages .chat-list .bubble :is(p, strong) { font-size: 14px; color: var(--text); white-space: pre-wrap; }
+.portal-pages .chat-list .bubble small { color: var(--home-muted); letter-spacing: normal; font-size: 12px; }
+.portal-pages .chat-form { display: flex; gap: 12px; align-items: center; }
+.portal-pages .chat-form textarea { flex: 1; min-width: 0; }
+.portal-pages .ticket-upload-hint { font-size: 12px; color: var(--home-muted); }
+
+/* Tenant room, lease and identity */
+.portal.portal-pages .tenant-room-gallery-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.portal.portal-pages .tenant-room-stage { border-radius: 14px; aspect-ratio: 1.47; height: auto; min-height: 0; }
+.portal.portal-pages .tenant-room-stage-trigger { aspect-ratio: auto; height: 100%; }
+.portal.portal-pages .tenant-room-thumbs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.portal.portal-pages .tenant-room-thumb { display: block; min-width: 0; padding: 3px; border-radius: 12px; }
+.portal.portal-pages .tenant-room-thumb-frame { display: block; width: 100%; height: auto; aspect-ratio: 1.45; border-radius: 9px; }
+.portal.portal-pages .tenant-room-gallery .tenant-room-gallery-head { margin-top: 0; }
+.portal.portal-pages .tenant-room-caption { font-size: 13px; }
+.portal-pages .lease-price { margin-top: 20px; color: var(--home-muted); }
+.portal-pages .lease-price strong { font-size: 28px; color: var(--text); letter-spacing: -.04em; }
+.portal-pages .lease-lines { margin: 12px 0; }
+.lease-lines > div { display: flex; justify-content: space-between; gap: 12px; padding-block: 10px; }
+.lease-lines dt { flex: none; }
+.portal-pages :is(.lease-lines, .profile-data) dt { color: var(--home-muted); font-size: 13px; font-weight: 400; }
+.portal-pages :is(.lease-lines, .profile-data) dd { margin: 0; font-weight: 500; font-size: 14px; }
+.lease-lines dd { text-align: right; }
+.portal-pages .lease-panel .row-link { margin-top: 14px; }
+.profile-data { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin: 20px 0 0; gap: 0 20px; }
+.profile-data > div { padding-block: 13px; border-top: 1px solid var(--border); }
+.profile-data > div:nth-child(9) { grid-column: 1 / -1; }
+.portal-pages .avatar-editor-body { margin: 0; }
+.portal-pages .avatar-editor-body .avatar { width: 66px; height: 66px; }
+.portal-pages .avatar-editor form { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+.portal-pages .avatar-editor form :is(.photo-input, .primary-action) { margin: 0; }
+.portal-pages .photo-input { position: relative; overflow: hidden; cursor: pointer; }
+.portal-pages .photo-input input { opacity: 0; position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.portal-pages .photo-input:focus-within { outline: 2px solid var(--home-accent); outline-offset: 3px; }
+
+/* Calendar */
+.portal-pages .calendar-layout { grid-template-columns: minmax(270px, .85fr) minmax(0, 2fr); }
+.month-picker .primary-action { width: 100%; }
+.month-picker p { text-align: center; }
+.portal-pages .month-picker .mini-month-heading { margin: 0 0 16px; }
+.portal-pages .month-picker .mini-month-heading strong { font-size: 16px; }
+.portal-pages .mini-month { width: 100%; }
+.portal-pages .mini-month td button { font-size: 13px; width: 100%; max-width: 36px; height: 34px; }
+.portal-pages .month-picker .agenda-filters { padding-top: 18px; margin-top: 16px; }
+.portal-pages .month-picker .agenda-filters label { min-height: 32px; font-size: 13px; }
+.portal-pages .schedule-view-controls { display: flex; gap: 12px; justify-content: space-between; margin: 12px 0 16px; }
+.portal-pages .week-controls button, .portal-pages .schedule-view-controls :is(select, button) { font-size: 13px; font-weight: 500; min-height: 36px; }
+.portal-pages .day-line { display: grid; align-items: center; grid-template-columns: 130px minmax(0,1fr) 38px; gap: 14px; border-top: 1px solid var(--border); padding: 13px 0; }
+.day-line > div:first-child { display: flex; gap: 12px; align-items: center; }
+.day-line > div:first-child strong { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; font-size: 16px; }
+.day-line.today > div:first-child strong { background: var(--home-accent); color: var(--home-ink); }
+.portal-pages .add-event { font-size: 20px; font-weight: 400; }
+.portal-pages .add-event:hover { background: var(--home-paper); }
+.agenda-items { display: grid; gap: 6px; color: var(--muted); }
+.portal-pages .agenda-items .event-card { padding: 9px 12px; margin: 0; overflow-wrap: anywhere; }
+.portal-pages .agenda-items .event-card span { display: block; font-size: 12px; margin-top: 4px; }
+.portal-pages .agenda-preview { overflow-wrap: anywhere; }
+
+/* Invoices and payments */
+.portal-pages .payments-page { margin: 0; max-width: none; }
+.portal-pages .payments-page .portal-summary h2 { font-size: clamp(24px, 2.3vw, 32px); }
+.portal-pages .payments-page .portal-summary .row-link { margin-top: 8px; }
+.portal-pages .payments-page .badge { letter-spacing: 0; }
+.portal-pages .payments-page .portal-summary .badge { border: 1px solid var(--home-rule); }
+.portal-pages .cost-lines {
+    margin: 0 var(--page-pad);
+    border-top: 1px solid var(--home-rule);
+    padding: 16px 0 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 32px;
+}
+.cost-lines > div { min-width: 120px; }
+.cost-lines dt { color: var(--home-muted); font-size: 13px; }
+.cost-lines dt span { font-size: 12px; margin-left: 5px; }
+.cost-lines dd { color: var(--text); margin: 3px 0 0; font-weight: 600; font-size: 15px; }
+.portal-pages .payments-page :is(.invoice-table-head, .invoice-table-row) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+    padding-inline: 10px;
+    gap: 12px;
+}
+.portal-pages .invoice-table-head { border-radius: 10px; }
+.portal-pages .payments-page .invoice-table-head.has-select {
+    grid-template-columns: 28px minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+}
+.portal-pages .invoice-table-head > span:nth-child(2), .portal-pages .invoice-row-date { display: block; font-size: 13px; }
+.portal-pages .payments-page .invoice-row-title :is(em, small, span) { font-size: 12px; color: var(--home-muted); font-weight: 400; letter-spacing: 0; }
+.portal-pages .payments-page .invoice-table-row :is(strong, .invoice-row-amount) { color: var(--text); font-size: 14px; }
+.portal-pages .payments-page .invoice-table-row { padding-block: 16px; }
+.portal-pages .payments-page .invoice-table-row:last-child { border-bottom: 0; }
+.portal-pages .payments-page .utility-panel { scroll-margin-top: 20px; }
+.portal-pages .utility-chart .utility-line-stage { overflow: hidden; }
+.portal-pages .utility-line-stage svg { width: 100%; height: auto; min-height: 0; }
+.portal-pages .utility-chart .utility-grid-lines text, .portal-pages .utility-chart .utility-axis-month { font-size: 11px; font-weight: 500; }
+.portal-pages .utility-panel :is(.utility-period-value strong, .utility-period-value span, .utility-period-total span) { font-size: 12px; }
+.portal-pages .utility-period-value > span { flex-wrap: wrap; gap: 2px 5px; }
+.portal-pages .utility-period-value > span em { white-space: normal; overflow: visible; color: var(--home-muted); }
+.portal-pages .utility-data-table { grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr)); }
+.portal-pages .utility-chart .utility-chart-heading > strong { font-size: 15px; }
+.portal-pages .receipt .lease-lines > div { border-bottom: 1px solid var(--border); }
+.portal-pages .receipt-actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 24px; }
+.portal-pages .receipt-actions .primary-action { margin: 0; }
+.portal-pages .owner-table .owner-progress-bar i { background: var(--home-room); }
+.portal-pages .owner-table .owner-progress span { font-weight: 500; font-size: 12px; }
+.portal-pages .portal-content .badge:is(.closed,.cancelled,.expired) { background: var(--page); color: var(--home-muted); }
+.portal-pages[data-theme=light] .badge:is(.overdue,.rejected) { color: var(--home-alert); }
+.portal-pages .payments-page #utility-title { scroll-margin-top: 50px; }
+.portal-pages .payments-page .pay-eyebrow { color: var(--home-muted); font-size: 12px; letter-spacing: .025em; }
+.portal-pages .payment-detail-grid { gap: var(--space); }
+.portal-pages .payment-detail-grid .payment-section-heading h2 { margin: 5px 0; }
+.portal-pages .payment-detail-grid :is(p,dt,dd) { font-size: 13px; line-height: 1.55; }
+.portal-pages .payments-page .pay-button { font-size: 14px; }
+.portal-pages .payment-action-area > :is(.qris-payment, .payment-proof-form, .payment-status-panel) + * { margin-top: var(--space); }
+.portal-pages .payments-page .payment-proof-form .proof-submit { margin-top: 14px; }
+.portal-pages .payment-action-area .payment-status-panel { background: var(--home-paper); }
+.portal-pages .payment-progress li { font-size: 12px; color: var(--home-muted); }
+.portal-pages .payment-detail-grid .invoice-facts dd { margin: 2px 0 0; }
+.portal-pages .payments-page .payment-timeline:last-child { margin-bottom: 0; }
+.portal-pages .payment-section-heading p { color: var(--home-muted); margin: 5px 0; }
+.portal-pages .payments-page .utility-panel small { font-weight: 500; letter-spacing: 0; }
+.portal-pages .finance-history .owner-chips + .batch-toolbar { margin-inline: 0; }
+.portal-pages .ticket-upload-count { white-space: nowrap; }
+.portal-pages .portal-dialog small { font-size: 12px; letter-spacing: 0; font-weight: 400; }
+.portal-pages .portal-dialog .bill-step-title { font-size: 14px; font-weight: 600; }
+.portal-pages .dialog-body :is(.room-edit-dialog-foot, .room-type-card-foot) { border: none; padding-top: 0; margin-top: 18px; }
+.portal-pages .dialog-body :is(.room-edit-dialog-foot, .room-type-card-foot, .owner-actions-row) .primary-action { margin-top: 0; }
+.portal-pages .dialog-body .room-status-option { grid-template-columns: auto 1fr; align-items: center; gap: 4px 8px; }
+.portal-pages .room-status-option small { grid-column: 1 / -1; }
+.portal-pages .panel.owner-verify-list { padding: 0; background: none; border: 0; }
+.portal-pages .owner-verify-card { border-radius: 20px; background: var(--surface); padding: var(--page-pad); }
+.portal-pages :is(.owner-covered-list, .owner-proof-box) { background: var(--page); }
+.portal-pages .owner-credential-banner { margin: 0 0 var(--space); }
+.portal-pages .portal-content .owner-occupant-box { padding: 18px; }
+.portal-pages .portal-content .owner-occupant-box strong { font-size: 14px; }
+.portal-pages .portal-content .owner-occupant-box .panel-heading { margin-block: 0; }
+.portal-pages .portal-content .owner-occupant-box .error { font-size: 12px; }
+.portal-pages .dialog-body :is(.bill-type-option, .room-status-option) strong { font-size: 13px; }
+.portal-pages .dialog-body .bill-step-title + select { margin-top: 0; }
+.portal-pages .dialog-body .room-edit-dialog-body { gap: 0; }
+.portal-pages .room-edit-dialog-body .room-status-picker { margin-top: 16px; }
+.portal-pages .portal-dialog .bill-builder-summary :is(.eyebrow-label, dt) { letter-spacing: 0; font-size: 12px; }
+.portal-pages .portal-dialog .bill-month-chip { min-height: 38px; }
+.portal-pages .panel .settings-switch-track { pointer-events: none; }
+.portal-pages .settings-side-card .theme-choices, .portal-pages .settings-rows, .portal-pages .settings-card .disclosure { margin-top: 0; }
+.portal-pages .settings-card .settings-password-fields { gap: 0; }
+.portal-pages .settings-card .settings-side-foot { border: 0; padding-top: 0; }
+.portal-pages .settings-side-foot .primary-action { margin: 0; }
+.portal-pages .portal-content .settings-card .settings-section-head { margin-bottom: 0; }
+.portal-pages .week-plan .event-card { gap: 0; }
+.portal-pages .week-plan .event-card strong { font-size: 14px; }
+.portal.portal-pages .tenant-room-stage-bar { background: none; border: none; padding: 0; flex-direction: row; align-items: center; }
+.portal.portal-pages .tenant-room-caption strong { font-size: 14px; font-weight: 500; }
+.portal.portal-pages .tenant-room-thumb.is-active { box-shadow: none; border-color: var(--home-accent); }
+.portal-pages .portal-content .tenant-room-gallery-head p { margin-top: 3px; }
+.portal-pages .portal-content .tenant-room-caption { margin: 0; }
+.portal.portal-pages .panel.receipt { max-width: 740px; margin-inline: auto; }
+.portal-pages .receipt h2 { margin-top: 16px; }
+
+@media (max-width: 1260px) {
+    .room-rates { flex-wrap: wrap; }
+    .room-rates .panel-title { flex-basis: 100%; max-width: none; }
+    .room-rates button:first-of-type { padding-left: 0; border-left: 0; }
+    .portal-pages .bill-list th:nth-child(4) { width: 17%; }
+    .portal-pages .owner-table td { padding-inline: 6px; font-size: 13px; }
+    .portal-pages .unit-row .unit-price small { display: block; }
+}
+@media (min-width: 901px) and (max-width: 1080px), (max-width: 800px) {
+    .portal-pages :is(.page-split, .page-split.profile-info, .page-split.room-info, .settings-workspace, .calendar-layout) { grid-template-columns: minmax(0, 1fr); }
+    .portal-pages .month-picker { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 28px; }
+    .month-picker .mini-month { grid-row: 2 / 5; }
+    .portal-pages .month-picker .agenda-filters { grid-row: 1 / 3; grid-column: 2; margin: 0; padding: 0; border: none; }
+    .portal-pages .month-picker .primary-action, .portal-pages .month-picker p { grid-column: 2; }
+    .portal-pages .owner-table, .portal-pages .owner-table tbody { display: block; }
+    .portal-pages .owner-table thead { display: none; }
+    .portal-pages .owner-table tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+        align-items: start;
+        gap: 12px 20px;
+        padding: 18px 0;
+        border-top: 1px solid var(--border);
+    }
+    .portal-pages .owner-table tr:last-child { padding-bottom: 0; }
+    .portal-pages .owner-table td { display: block; padding: 0; border: 0; min-width: 0; }
+    .portal-pages .owner-table td[colspan] { grid-column: 1 / -1; padding-block: 14px; }
+    .portal-pages .roster tr td:first-child { grid-column: 1 / 3; }
+    .portal-pages .roster tr td:nth-child(5) { grid-row: 1; grid-column: 3; }
+    .portal-pages .roster tr td:nth-child(4) { text-align: right; }
+    .portal-pages .bill-list tr td:nth-child(1) { grid-row: 1; grid-column: 1; }
+    .portal-pages .bill-list tr td:nth-child(2) { grid-row: 1; grid-column: 2; }
+    .portal-pages .bill-list tr td:nth-child(4) { grid-row: 1; grid-column: 3; text-align: right; }
+    .portal-pages .compact-label { display: inline; }
+    .portal-pages .unit-row { grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; gap: 8px; }
+    .unit-row .room-status-pill { grid-row: 1; grid-column: 3; justify-self: end; }
+    .unit-row .row-action { grid-column: 3; justify-self: end; }
+    .unit-row .unit-tenant { grid-column: 1 / 3; }
+    .portal-pages .ticket-line { grid-template-columns: 38px minmax(0, 1fr) auto; gap: 6px 14px; }
+    .portal-pages .ticket-line time { grid-column: 2; grid-row: 2; justify-self: start; }
+    .portal-pages .ticket-line .badge { grid-column: 3; }
+    .portal-pages .ticket-line.compact .badge { grid-column: 2; }
+    .portal-pages .activity-log summary { grid-template-columns: minmax(0, 1fr) auto; gap: 5px; }
+    .activity-log summary :is(time, strong, span) { grid-column: 1; }
+    .portal-pages .activity-log summary::after { grid-column: 2; grid-row: 1 / 4; }
+}
+@media (max-width: 800px) {
+    .portal-pages .dialog-body .bill-builder-grid { grid-template-columns: minmax(0,1fr); }
+}
+@media (min-width: 901px) and (max-width: 1030px), (max-width: 750px) {
+    .room-rates { display: grid; grid-template-columns: minmax(0,1fr); gap: 0; }
+    .room-rates button { grid-template-columns: minmax(0,1fr) auto auto; align-items: center; border: 0; border-top: 1px solid var(--home-rule); padding: 12px 0; }
+    .room-rates button:first-of-type { margin-top: 14px; }
+    .room-rates button:last-child { padding-bottom: 0; }
+    .room-rates button strong { grid-column: 2; font-size: 16px; }
+    .room-rates button .row-link { grid-column: 3; grid-row: 1; padding-right: 4px; }
+    .portal-pages .payments-page .invoice-table-head { display: none; }
+    .portal-pages .payments-page .invoice-table-row { grid-template-columns: minmax(0,1fr) auto; gap: 5px 10px; padding-inline: 0; }
+    .portal-pages .invoice-row-title { grid-row: 1; grid-column: 1; }
+    .portal-pages .invoice-row-date { grid-row: 2; grid-column: 1; font-size: 12px; }
+    .portal-pages .invoice-row-date::before { content: "Jatuh tempo "; }
+    .portal-pages .invoice-row-amount { grid-column: 2; grid-row: 1; align-self: start; }
+    .portal-pages .invoice-table-row .badge { grid-column: 2; grid-row: 2; justify-self: end; max-width: 118px; }
+}
+@media (max-width: 600px) {
+    .portal.portal-pages { --page-pad: 18px; }
+    .portal-pages .portal-content :is(.panel, .payments-page, .dialog-body, .room-rates) h2 { font-size: 18px; }
+    .portal-pages .portal-content .portal-summary h2 { font-size: 20px; }
+    .portal-pages .portal-summary, .room-rates { padding: var(--page-pad); }
+    .portal-pages .portal-summary { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 14px; }
+    .portal-pages .portal-summary > .icon-3d { width: 54px; height: 54px; }
+    .portal-summary p { font-size: 13px; }
+    .portal-pages .portal-summary .primary-action { grid-column: 1 / -1; width: 100%; }
+    .portal-pages .panel-heading { margin-bottom: 14px; gap: 14px; }
+    .portal-pages .portal-content .owner-search { width: 100%; }
+    .portal-pages .owner-chips { gap: 6px; }
+    .portal-pages .owner-chips button { font-size: 12px; padding: 8px 10px; min-height: 40px; }
+    .portal-pages .room-floor-filter { width: 100%; }
+    .portal-pages .room-floor-filter button { flex: 1 auto; min-height: 38px; font-size: 12px; padding: 5px; }
+    .portal-pages .unit-row { grid-template-columns: minmax(0,1fr) auto; gap: 10px 6px; }
+    .unit-row .room-status-pill { grid-column: 2; }
+    .unit-row .unit-price { grid-column: 1; grid-row: 2; }
+    .portal-pages .unit-row .unit-price small { display: inline; }
+    .unit-row .unit-tenant { grid-column: 1; }
+    .unit-row .row-action { grid-column: 2; grid-row: 2 / 4; }
+    .unit-label { gap: 10px; }
+    .unit-number { min-width: 45px; }
+    .portal-pages .roster tr, .portal-pages .bill-list tr { grid-template-columns: minmax(0, 1fr) minmax(92px, .72fr); gap: 12px; }
+    .portal-pages .roster tr td:first-child { grid-column: 1 / -1; }
+    .portal-pages .roster tr td:nth-child(5) { grid-row: 3; grid-column: 2; align-self: center; }
+    .portal-pages .roster tr td:nth-child(4) { text-align: left; align-self: center; }
+    .portal-pages .bill-list tr td:nth-child(4) { grid-column: 2; }
+    .portal-pages .bill-list tr td:nth-child(2) { grid-row: 2; grid-column: 1; }
+    .portal-pages .bill-list tr td:nth-child(3) { grid-row: 3; grid-column: 1; font-size: 12px; color: var(--home-muted); }
+    .portal-pages .bill-list tr td:nth-child(5) { grid-column: 2; grid-row: 2; text-align: right; }
+    .portal-pages .bill-list td:last-child { grid-row: 3; align-self: center; }
+    .portal-pages .owner-table tr td[colspan] { grid-column: 1 / -1; grid-row: auto; }
+    .portal-pages .owner-table td .row-action, .portal-pages .unit-row .row-action { min-height: 42px; }
+    .portal-pages .ticket-line, .portal-pages .ticket-line.compact { grid-template-columns: minmax(0,1fr) auto; gap: 8px; }
+    .portal-pages .ticket-line .avatar { display: none; }
+    .portal-pages .ticket-line :is(time, .badge) { grid-column: auto; }
+    .portal-pages .ticket-line time { grid-column: 1; justify-self: start; }
+    .portal-pages .ticket-line .badge { max-width: 108px; }
+    .portal-pages .status-edit { flex-wrap: wrap; }
+    .portal-pages .chat-form { flex-direction: column; align-items: stretch; }
+    .portal-pages .form-grid { grid-template-columns: minmax(0, 1fr); }
+    .portal-pages .portal-content :is(.field input, .field select, .field textarea, .chat-form textarea, .owner-search, .compact-select) { font-size: 16px; }
+    .portal.portal-pages .tenant-room-thumbs { gap: 5px; }
+    .portal.portal-pages .tenant-room-thumb-frame { aspect-ratio: 1.1; }
+    .portal-pages .month-picker { display: block; }
+    .portal-pages .month-picker .agenda-filters { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .portal-pages .month-picker .primary-action { margin-top: 16px; }
+    .portal-pages .day-line { grid-template-columns: 82px minmax(0,1fr) 38px; gap: 8px; }
+    .day-line > div:first-child { flex-direction: column; align-items: start; gap: 4px; font-size: 13px; }
+    .portal-pages .cost-lines { gap: 14px; }
+    .portal-pages .cost-lines > div { flex: 1 1 110px; }
+    .portal-pages .cost-lines dt span { display: block; margin-left: 0; }
+    .portal-pages .portal-content .payments-page .portal-summary h2 { font-size: 22px; }
+}
+@media (max-width: 380px) {
+    .profile-data { grid-template-columns: minmax(0, 1fr); }
+    .portal-pages .room-rates button strong { font-size: 14px; }
+    .room-rates button, .portal-pages .schedule-view-controls { gap: 6px; }
+}
+@media print {
+    .portal.portal-pages .panel.receipt { border: 0; padding: 0; max-width: none; }
+    .portal-pages .receipt :is(dt, dd, p, strong, h2) { color: black; }
+}

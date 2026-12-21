@@ -19,8 +19,11 @@ export default function RoomDetailsDialog({ room, inventory = [], onClose, onCon
   const [requestNote, setRequestNote] = useState('');
   const [failedPhotos, setFailedPhotos] = useState([]);
 
-  const photos = Array.from({ length: 4 }, (_, index) => room.photos?.[index] ?? null);
-  const activePhoto = failedPhotos.includes(photoIndex) ? null : photos[photoIndex];
+  const selectedRoom = inventory.find(item => item.id === selectedRoomNumber);
+  const photos = selectedRoom?.photos ?? room.photos;
+  const activeIndex = photoIndex < photos.length ? photoIndex : 0;
+  const activePhoto = failedPhotos.includes(photos[activeIndex]?.src) ? null : photos[activeIndex];
+  const photoCount = String(photos.length).padStart(2, '0');
   const isCustomRoom = room.type === 'Isian';
   const isLimitReached = requestedItems.length >= maxRequestableFurniture;
   const availableRooms = inventory.filter(item => item.status === 'Kosong');
@@ -51,8 +54,15 @@ export default function RoomDetailsDialog({ room, inventory = [], onClose, onCon
     if (!stillAvailable) setSelectedRoomNumber('');
   }, [inventory, selectedRoomNumber]);
 
+  const galleryKey = photos.map(photo => photo?.src).join(',');
+  useEffect(() => {
+    setPhotoIndex(0);
+    setLightboxOpen(false);
+  }, [selectedRoomNumber, galleryKey]);
+
   function changePhoto(offset) {
-    setPhotoIndex(index => (index + offset + photos.length) % photos.length);
+    if (photos.length < 2) return;
+    setPhotoIndex((activeIndex + offset + photos.length) % photos.length);
   }
 
   function handleTouchStart(event) {
@@ -159,7 +169,7 @@ export default function RoomDetailsDialog({ room, inventory = [], onClose, onCon
         <div
           className="room-gallery"
           role="region"
-          aria-label="Galeri empat foto kamar"
+          aria-label={selectedRoom ? `Galeri kamar ${selectedRoom.id}` : 'Galeri foto kamar'}
           aria-roledescription="carousel"
           onKeyDown={event => {
             if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
@@ -172,7 +182,7 @@ export default function RoomDetailsDialog({ room, inventory = [], onClose, onCon
             className="gallery-stage"
             role="group"
             aria-roledescription="slide"
-            aria-label={`Foto ${photoIndex + 1} dari 4`}
+            aria-label={photos.length ? `Foto ${activeIndex + 1} dari ${photos.length}` : 'Belum ada foto'}
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
           >
@@ -181,38 +191,38 @@ export default function RoomDetailsDialog({ room, inventory = [], onClose, onCon
                 type="button"
                 className="gallery-zoom-trigger"
                 onClick={() => setLightboxOpen(true)}
-                aria-label={`Perbesar foto ${photoIndex + 1} dari 4`}
+                aria-label={`Perbesar foto ${activeIndex + 1} dari ${photos.length}`}
               >
                 <img
                   src={activePhoto.src}
-                  alt={activePhoto.alt || `Foto asli ${room.name} ${room.type}, ${photoIndex + 1}`}
+                  alt={activePhoto.alt || `Foto asli ${room.name} ${room.type}, ${activeIndex + 1}`}
                   className="gallery-photo"
                   width="900"
                   height="1200"
                   decoding="async"
-                  onError={() => setFailedPhotos(indices => [...indices, photoIndex])}
+                  onError={() => setFailedPhotos(failed => [...failed, activePhoto.src])}
                 />
               </button>
             ) : (
               <div className="gallery-placeholder">
                 <Home size={84}/>
-                <strong>Foto {String(photoIndex + 1).padStart(2, '0')}</strong>
+                {photos.length > 0 && <strong>Foto {String(activeIndex + 1).padStart(2, '0')}</strong>}
                 <span>Foto asli kamar belum ditambahkan.</span>
               </div>
             )}
 
             <div className="gallery-overlay-bar">
-              <div className="gallery-overlay-arrows">
+              {photos.length > 1 && <div className="gallery-overlay-arrows">
                 <button type="button" className="gallery-pill-btn" onClick={() => changePhoto(-1)} aria-label="Foto sebelumnya">
                   <ChevronLeft size={19} strokeWidth={2.3} aria-hidden="true"/>
                 </button>
                 <span className="gallery-counter-pill" aria-live="polite" aria-atomic="true">
-                  {String(photoIndex + 1).padStart(2, '0')} / 04
+                  {String(activeIndex + 1).padStart(2, '0')} / {photoCount}
                 </span>
                 <button type="button" className="gallery-pill-btn" onClick={() => changePhoto(1)} aria-label="Foto berikutnya">
                   <ChevronRight size={19} strokeWidth={2.3} aria-hidden="true"/>
                 </button>
-              </div>
+              </div>}
               {activePhoto && (
                 <button
                   type="button"
@@ -234,9 +244,9 @@ export default function RoomDetailsDialog({ room, inventory = [], onClose, onCon
                 key={index}
                 onClick={() => setPhotoIndex(index)}
                 aria-label={`Lihat foto ${index + 1}`}
-                aria-pressed={photoIndex === index}
+                aria-pressed={activeIndex === index}
               >
-                {photo && !failedPhotos.includes(index) ? (
+                {photo && !failedPhotos.includes(photo.src) ? (
                   <img
                     className="gallery-thumb-photo"
                     src={photo.src}
@@ -245,7 +255,7 @@ export default function RoomDetailsDialog({ room, inventory = [], onClose, onCon
                     height="1200"
                     loading="lazy"
                     decoding="async"
-                    onError={() => setFailedPhotos(indices => [...indices, index])}
+                    onError={() => setFailedPhotos(failed => [...failed, photo.src])}
                   />
                 ) : (
                   <>
@@ -400,7 +410,7 @@ export default function RoomDetailsDialog({ room, inventory = [], onClose, onCon
           className="room-lightbox"
           role="dialog"
           aria-modal="true"
-          aria-label={`Tampilan penuh foto ${photoIndex + 1} dari 4`}
+          aria-label={`Tampilan penuh foto ${activeIndex + 1} dari ${photos.length}`}
           onClick={event => {
             if (event.target === event.currentTarget) setLightboxOpen(false);
           }}
@@ -409,7 +419,7 @@ export default function RoomDetailsDialog({ room, inventory = [], onClose, onCon
         >
           <div className="room-lightbox-top">
             <span className="room-lightbox-count">
-              {room.name} {room.type} · Foto {String(photoIndex + 1).padStart(2, '0')} / 04
+              {room.name} {room.type} · Foto {String(activeIndex + 1).padStart(2, '0')} / {photoCount}
             </span>
             <button
               type="button"
@@ -422,15 +432,15 @@ export default function RoomDetailsDialog({ room, inventory = [], onClose, onCon
             </button>
           </div>
           <div className="room-lightbox-stage">
-            <button type="button" className="room-lightbox-nav" onClick={() => changePhoto(-1)} aria-label="Foto sebelumnya">
+            <button type="button" className="room-lightbox-nav" disabled={photos.length < 2} onClick={() => changePhoto(-1)} aria-label="Foto sebelumnya">
               <ChevronLeft size={24} strokeWidth={2.2} aria-hidden="true"/>
             </button>
             <img
               src={activePhoto.src}
-              alt={activePhoto.alt || `Foto asli ${room.name} ${room.type}, ${photoIndex + 1}`}
+              alt={activePhoto.alt || `Foto asli ${room.name} ${room.type}, ${activeIndex + 1}`}
               className="room-lightbox-img"
             />
-            <button type="button" className="room-lightbox-nav" onClick={() => changePhoto(1)} aria-label="Foto berikutnya">
+            <button type="button" className="room-lightbox-nav" disabled={photos.length < 2} onClick={() => changePhoto(1)} aria-label="Foto berikutnya">
               <ChevronRight size={24} strokeWidth={2.2} aria-hidden="true"/>
             </button>
           </div>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useLayoutEffect, useRef, useState} from 'react';
 import {Minus, TrendingDown, TrendingUp} from 'lucide-react';
 import {money, periodLabel} from './payment-ui.jsx';
 
@@ -88,11 +88,23 @@ export default function UtilityUsageChart({invoices}) {
         });
     const periods = Array.from(groupedByPeriod.values()).slice(-4);
 
-    if (!periods.length) {
+    const stage = useRef(null);
+    const [width, setWidth] = useState(760);
+    const hasPeriods = periods.length > 0;
+
+    useLayoutEffect(() => {
+        if (!hasPeriods) return;
+        const observer = new ResizeObserver(([entry]) => {
+            setWidth(Math.max(245, Math.round(entry.contentRect.width)));
+        });
+        observer.observe(stage.current);
+        return () => observer.disconnect();
+    }, [hasPeriods]);
+
+    if (!hasPeriods) {
         return <section className="utility-panel utility-empty">
             <div>
-                <span className="pay-eyebrow">AIR & LISTRIK</span>
-                <h2>Riwayat pemakaian belum tersedia.</h2>
+                <h2 id="utility-title">Biaya air dan listrik</h2>
                 <p>Rincian m³ dan kWh akan muncul setelah pencatatan meter pertama.</p>
             </div>
         </section>;
@@ -108,7 +120,11 @@ export default function UtilityUsageChart({invoices}) {
     const waterTrend = previous ? changePercent(latest.breakdown.waterAmount, previous.breakdown.waterAmount) : null;
     const electricityTrend = previous ? changePercent(latest.breakdown.electricityAmount, previous.breakdown.electricityAmount) : null;
     const highestCost = Math.max(1, ...periods.flatMap(({breakdown}) => [breakdown.waterAmount, breakdown.electricityAmount]));
-    const chart = {width: 760, height: 280, top: 42, right: 40, bottom: 42, left: 54};
+    const chart = {
+        width, height: width < 480 ? 205 : 270,
+        top: 26, right: 20, bottom: 40,
+        left: 12 + money(highestCost).length * 7,
+    };
     const plotWidth = chart.width - chart.left - chart.right;
     const plotHeight = chart.height - chart.top - chart.bottom;
     const baseline = chart.top + plotHeight;
@@ -128,9 +144,9 @@ export default function UtilityUsageChart({invoices}) {
     return <section className="utility-panel" aria-labelledby="utility-title">
         <div className="utility-panel-heading">
             <div>
-                <span className="pay-eyebrow">PEMAKAIAN AIR & LISTRIK</span>
-                <h2 id="utility-title">Pergerakan biaya empat bulan terakhir.</h2>
-                <p>Ikuti garis air dan listrik untuk melihat pola naik-turun, lalu cek rincian setiap bulan di bawah grafik.</p>
+                <h2 id="utility-title">Biaya air dan listrik</h2>
+                <p>{periods.length === 1 ? periodLabel(latest.invoice.period_start)
+                    : periodLabel(periods[0].invoice.period_start) + ' – ' + periodLabel(latest.invoice.period_start)}</p>
             </div>
             <div className="utility-total-change">
                 <span>Biaya utilitas {periodLabel(latest.invoice.period_start)}</span>
@@ -143,31 +159,27 @@ export default function UtilityUsageChart({invoices}) {
             <article className="utility-metric water">
                 <span className="utility-metric-icon" aria-hidden="true"><img src="/icons/3d/utility-water-3d.png" alt="" width="44" height="44"/></span>
                   <div><span>Tagihan air</span><strong>{money(latest.breakdown.waterAmount)}</strong><small>{utilityUsageLabel(latest.breakdown.waterUsage, 'm³')}</small></div>
-                {previous && <Trend value={waterTrend}/>} 
+                {previous && <Trend value={waterTrend}/>}
             </article>
             <article className="utility-metric electricity">
                 <span className="utility-metric-icon" aria-hidden="true"><img src="/icons/3d/utility-electricity-3d.png" alt="" width="44" height="44"/></span>
                   <div><span>Tagihan listrik</span><strong>{money(latest.breakdown.electricityAmount)}</strong><small>{utilityUsageLabel(latest.breakdown.electricityUsage, 'kWh')}</small></div>
-                {previous && <Trend value={electricityTrend}/>} 
+                {previous && <Trend value={electricityTrend}/>}
             </article>
         </div>
 
         <figure className="utility-chart">
             <figcaption className="utility-chart-heading">
-                <div>
-                    <span className="pay-eyebrow">TREN BULANAN</span>
-                    <strong>Air dan listrik dalam satu pandangan</strong>
-                </div>
+                <strong>Biaya per bulan</strong>
                 <div className="utility-legend" aria-label="Legenda grafik">
                     <span><i className="legend-water"/> Air</span>
                     <span><i className="legend-electricity"/> Listrik</span>
                 </div>
             </figcaption>
 
-            <div className="utility-line-stage">
-                <span className="utility-chart-badge">4 bulan</span>
+            <div className="utility-line-stage" ref={stage}>
                 <svg viewBox={`0 0 ${chart.width} ${chart.height}`} role="img" aria-labelledby="utility-chart-title utility-chart-description">
-                    <title id="utility-chart-title">Grafik biaya air dan listrik empat bulan terakhir</title>
+                    <title id="utility-chart-title">Grafik biaya air dan listrik per bulan</title>
                     <desc id="utility-chart-description">Dua garis membandingkan perubahan nominal biaya air dan listrik dari bulan ke bulan. Rincian lengkap tersedia setelah grafik.</desc>
                     <defs>
                         <linearGradient id="waterArea" x1="0" y1="0" x2="0" y2="1">
@@ -213,7 +225,7 @@ export default function UtilityUsageChart({invoices}) {
                 </svg>
             </div>
 
-            <div className="utility-data-table" role="table" aria-label="Rincian pemakaian air dan listrik empat bulan terakhir">
+            <div className="utility-data-table" role="table" aria-label="Rincian pemakaian air dan listrik per bulan">
                 {periods.map(({invoice, breakdown}, index) => {
                     const isCurrent = index === periods.length - 1;
                     const monthTotal = breakdown.waterAmount + breakdown.electricityAmount;

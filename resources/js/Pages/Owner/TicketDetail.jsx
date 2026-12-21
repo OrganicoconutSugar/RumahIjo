@@ -1,6 +1,6 @@
 import React from 'react';
 import {Head, Link, router, useForm, usePoll} from '@inertiajs/react';
-import OwnerLayout, {StatusBadge, statusLabels} from './OwnerLayout.jsx';
+import OwnerLayout, {StatusBadge} from './OwnerLayout.jsx';
 import TicketAttachmentPicker from '../TicketAttachmentPicker.jsx';
 
 const statusOptions = [
@@ -16,37 +16,24 @@ export default function TicketDetail({ticket, tenant, messages}) {
     const form = useForm({body: '', attachments: []});
     usePoll(5000, {only: ['messages', 'ticket', 'owner']});
 
-    return <OwnerLayout page="tiket" title={ticket.subject} subtitle={`${tenant.name}${tenant.room_number ? ` · Kamar ${tenant.room_number}` : ''} · ${ticket.category}`}>
+    return <OwnerLayout page="tiket" title={ticket.subject} subtitle={ticket.category + (ticket.priority === 'tinggi' ? ' · Prioritas tinggi' : ' · Prioritas normal')}>
         <Head title={`${ticket.subject} | Ticketing Pemilik`}/>
 
+        <Link className="return-link" href="/pemilik/tiket">Semua tiket</Link>
         <section className="panel chat-panel">
-            <Link className="text-link" href="/pemilik/tiket">Semua tiket penyewa</Link>
-
-            <div className="panel-heading" style={{marginTop: 12}}>
+            <div className="panel-heading">
                 <div>
-                    <small>{ticket.category.toUpperCase()} · {ticket.priority === 'tinggi' ? 'PRIORITAS TINGGI' : 'NORMAL'}</small>
-                    <h2>{ticket.subject}</h2>
-                    <p style={{margin: 0}}>
-                        Penyewa: <Link className="text-link" href={`/pemilik/penyewa/${tenant.id}`}>{tenant.name}</Link>
-                        {tenant.room_number ? ` (Kamar ${tenant.room_number})` : ''}
-                    </p>
+                    <Link className="row-link" href={`/pemilik/penyewa/${tenant.id}`}>{tenant.name}</Link>
+                    {tenant.room_number ? ` (Kamar ${tenant.room_number})` : ''}
                 </div>
-                <StatusBadge status={ticket.status}/>
-            </div>
-
-            <div className="owner-filter-bar" style={{marginBottom: 4}}>
-                <span className="eyebrow-label">UBAH STATUS TIKET:</span>
-                <div className="owner-chips">
-                    {statusOptions.map(([value, label]) => (
-                        <button
-                            type="button"
-                            key={value}
-                            className={ticket.status === value ? 'is-active' : ''}
-                            onClick={() => router.patch(`/pemilik/tiket/${ticket.id}/status`, {status: value}, {preserveScroll: true})}
-                        >
-                            {label}
-                        </button>
-                    ))}
+                <div className="status-edit">
+                    <StatusBadge status={ticket.status}/>
+                    <select className="compact-select" aria-label="Ubah status tiket" value="" onChange={e =>
+                        router.patch(`/pemilik/tiket/${ticket.id}/status`, {status: e.target.value}, {preserveScroll: true})
+                    }>
+                        <option value="" disabled>Ubah status</option>
+                        {statusOptions.map(([value, label]) => <option key={value} value={value} disabled={ticket.status === value}>{label}</option>)}
+                    </select>
                 </div>
             </div>
 
@@ -54,7 +41,7 @@ export default function TicketDetail({ticket, tenant, messages}) {
                 {messages.map(msg => {
                     const isOwner = msg.role === 'owner';
                     return <div className={`bubble ${isOwner ? 'mine' : ''}`} key={msg.id}>
-                        <strong>{isOwner ? `${msg.name} (Pemilik)` : msg.name}</strong>
+                        <strong>{isOwner ? 'Kamu' : msg.name}</strong>
                         <p>{msg.body}</p>
                         {msg.attachments?.map((url, idx) => (
                             <a key={idx} href={url} target="_blank" rel="noopener noreferrer">
@@ -79,7 +66,7 @@ export default function TicketDetail({ticket, tenant, messages}) {
             }}>
                 <div className="chat-form">
                     <textarea
-                        placeholder={`Balas tiket (${statusLabels[ticket.status] || ticket.status})…`}
+                        placeholder="Tulis balasan…"
                         value={form.data.body}
                         onChange={e => form.setData('body', e.target.value)}
                         aria-label="Balasan pemilik"
@@ -91,8 +78,7 @@ export default function TicketDetail({ticket, tenant, messages}) {
                 <TicketAttachmentPicker
                     files={form.data.attachments}
                     onChange={files => form.setData('attachments', files)}
-                    label="Lampiran gambar (opsional · maks. 3 foto)"
-                    disabled={form.processing}
+                        disabled={form.processing}
                 />
                 {Object.values(form.errors).map((err, i) => <p className="error" role="alert" key={i}>{err}</p>)}
             </form>
