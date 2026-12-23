@@ -29,8 +29,8 @@ class PaymentResource extends JsonResource
             'is_simulation' => (bool) $this->is_simulation,
             'review_note' => $this->review_note,
             'has_proof' => (bool) $this->getRawOriginal('proof_path'),
-            'submitted_at' => $this->submitted_at,
-            'reviewed_at' => $this->reviewed_at,
+            'submitted_at' => $this->submitted_at?->toIso8601String(),
+            'reviewed_at' => $this->reviewed_at?->toIso8601String(),
             'paid_at' => $this->paid_at?->toIso8601String(),
             'created_at' => $this->created_at?->toIso8601String(),
         ];

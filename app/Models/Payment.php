@@ -44,6 +44,8 @@ class Payment extends Model
     {
         return [
             'is_simulation' => 'boolean',
+            'submitted_at' => 'datetime',
+            'reviewed_at' => 'datetime',
             'paid_at' => 'datetime',
             'expires_at' => 'datetime',
             'gross_amount' => 'integer',

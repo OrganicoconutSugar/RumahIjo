@@ -104,4 +104,62 @@ class OwnerOperationsTest extends TestCase
         $this->actingAs($owner)->delete('/pemilik/pengumuman/'.$announcementId)->assertRedirect();
         $this->assertDatabaseMissing('announcements', ['id' => $announcementId]);
     }
+
+    public function test_owner_dashboard_and_billing_render_pending_payments_with_submitted_at(): void
+    {
+        $owner = $this->owner();
+        $tenant = User::factory()->create(['role' => 'tenant', 'is_active' => true, 'must_change_password' => false]);
+        $typeId = DB::table('room_types')->insertGetId(['name' => 'Kosongan', 'price_monthly' => 650000]);
+        $roomId = DB::table('rooms')->insertGetId(['room_type_id' => $typeId, 'number' => '108', 'floor' => 2, 'status' => 'occupied', 'is_active' => true]);
+        $tenancyId = DB::table('tenancies')->insertGetId([
+            'user_id' => $tenant->id,
+            'room_id' => $roomId,
+            'start_date' => now()->subMonth()->toDateString(),
+            'end_date' => now()->addMonths(11)->toDateString(),
+            'monthly_price' => 650000,
+            'due_day' => 5,
+            'status' => 'active',
+        ]);
+        $invoiceId = DB::table('invoices')->insertGetId([
+            'tenancy_id' => $tenancyId,
+            'number' => 'RIJ-108-SEWA-2026-11',
+            'type' => 'rent',
+            'period_start' => '2026-11-01',
+            'period_end' => '2026-11-30',
+            'due_date' => '2026-11-05',
+            'amount' => 650000,
+            'rent_amount' => 650000,
+            'status' => 'pending',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        DB::table('payments')->insert([
+            'invoice_id' => $invoiceId,
+            'gateway' => 'qris_static',
+            'order_id' => 'RIJ-PENDING-108',
+            'gross_amount' => 650000,
+            'payment_type' => 'qris',
+            'status' => 'pending',
+            'proof_path' => 'payment-proofs/sample.png',
+            'submitted_at' => now()->subHour(),
+            'created_at' => now()->subHour(),
+            'updated_at' => now()->subHour(),
+        ]);
+
+        $this->actingAs($owner)->get('/pemilik/dashboard')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Owner/Dashboard')
+                ->has('pendingPayments', 1)
+                ->where('pendingPayments.0.room_number', '108')
+            );
+
+        $this->actingAs($owner)->get('/pemilik/pembayaran')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Owner/Billing')
+                ->has('pendingPayments', 1)
+                ->where('pendingPayments.0.order_id', 'RIJ-PENDING-108')
+            );
+    }
 }
