@@ -107,8 +107,8 @@ function InvoiceEditForm({invoice, onDone}) {
         ? Number(form.data.deposit_total || 0)
         : (invoice.type === 'rent' ? Number(form.data.rent_amount || 0) : 0)
             + (['rent', 'water'].includes(invoice.type) ? Number(form.data.water_amount || 0) : 0)
-            + (invoice.type === 'rent' ? Number(form.data.electricity_amount || 0) : 0)
-            + (['rent', 'water'].includes(invoice.type) ? Number(form.data.late_fee_amount || 0) : 0);
+            + (['rent', 'electricity'].includes(invoice.type) ? Number(form.data.electricity_amount || 0) : 0)
+            + (['rent', 'water', 'electricity'].includes(invoice.type) ? Number(form.data.late_fee_amount || 0) : 0);
 
     return <form onSubmit={e => {
         e.preventDefault();
@@ -126,11 +126,11 @@ function InvoiceEditForm({invoice, onDone}) {
                 <label className="field">Air (Rp)<input type="number" min="0" value={form.data.water_amount} onChange={e => form.setData('water_amount', e.target.value)}/></label>
                 <label className="field">Pemakaian air (m³)<input type="number" step="0.01" min="0" value={form.data.water_usage_m3} onChange={e => form.setData('water_usage_m3', e.target.value)}/></label>
             </>}
-            {invoice.type === 'rent' && <>
+            {['rent', 'electricity'].includes(invoice.type) && <>
                 <label className="field">Listrik (Rp)<input type="number" min="0" value={form.data.electricity_amount} onChange={e => form.setData('electricity_amount', e.target.value)}/></label>
                 <label className="field">Pemakaian listrik (kWh)<input type="number" step="0.01" min="0" value={form.data.electricity_usage_kwh} onChange={e => form.setData('electricity_usage_kwh', e.target.value)}/></label>
             </>}
-            {['rent', 'water'].includes(invoice.type) && <label className="field">Denda keterlambatan (Rp)<input type="number" min="0" value={form.data.late_fee_amount} onChange={e => form.setData('late_fee_amount', e.target.value)}/></label>}
+            {['rent', 'water', 'electricity'].includes(invoice.type) && <label className="field">Denda keterlambatan (Rp)<input type="number" min="0" value={form.data.late_fee_amount} onChange={e => form.setData('late_fee_amount', e.target.value)}/></label>}
         </div>
         {Object.values(form.errors).map((err, i) => <p className="error" key={i}>{err}</p>)}
         <div className="owner-actions-row">
@@ -261,7 +261,7 @@ function SimpleInvoiceCreator({activeTenancies, invoices, onJumpToEdit, onCreate
             rent_amount: nextType === 'rent' ? (selectedTenancy?.monthly_price || 0) : 0,
             water_amount: nextType === 'water' ? 30000 : 0,
             water_usage_m3: '',
-            electricity_amount: 0,
+            electricity_amount: nextType === 'electricity' ? 55000 : 0,
             electricity_usage_kwh: '',
             late_fee_amount: 0,
             deposit_total: nextType === 'deposit' ? (selectedTenancy?.monthly_price || 0) : 0,
@@ -270,8 +270,8 @@ function SimpleInvoiceCreator({activeTenancies, invoices, onJumpToEdit, onCreate
 
     const rentVal = form.data.type === 'rent' ? Number(form.data.rent_amount || 0) : 0;
     const waterVal = form.data.type === 'water' || (form.data.type === 'rent' && showWater) ? Number(form.data.water_amount || 0) : 0;
-    const electricityVal = form.data.type === 'rent' && showElectricity ? Number(form.data.electricity_amount || 0) : 0;
-    const lateFeeVal = ['rent', 'water'].includes(form.data.type) && showLateFee ? Number(form.data.late_fee_amount || 0) : 0;
+    const electricityVal = form.data.type === 'electricity' || (form.data.type === 'rent' && showElectricity) ? Number(form.data.electricity_amount || 0) : 0;
+    const lateFeeVal = ['rent', 'water', 'electricity'].includes(form.data.type) && showLateFee ? Number(form.data.late_fee_amount || 0) : 0;
     const depositVal = form.data.type === 'deposit' ? Number(form.data.deposit_total || 0) : 0;
     const total = form.data.type === 'deposit' ? depositVal : (rentVal + waterVal + electricityVal + lateFeeVal);
 
@@ -283,7 +283,7 @@ function SimpleInvoiceCreator({activeTenancies, invoices, onJumpToEdit, onCreate
             water_amount: waterVal,
             water_usage_m3: form.data.type === 'water' || showWater ? data.water_usage_m3 : '',
             electricity_amount: electricityVal,
-            electricity_usage_kwh: showElectricity ? data.electricity_usage_kwh : '',
+            electricity_usage_kwh: form.data.type === 'electricity' || showElectricity ? data.electricity_usage_kwh : '',
             late_fee_amount: lateFeeVal,
             deposit_total: depositVal,
         }));
@@ -296,6 +296,7 @@ function SimpleInvoiceCreator({activeTenancies, invoices, onJumpToEdit, onCreate
     const typeLabels = {
         rent: 'Sewa bulanan',
         water: 'Tagihan air',
+        electricity: 'Tagihan listrik',
         deposit: 'Deposit kamar',
     };
 
@@ -319,6 +320,7 @@ function SimpleInvoiceCreator({activeTenancies, invoices, onJumpToEdit, onCreate
                         {[
                             ['rent', 'Sewa bulanan', 'Sewa kamar rutin'],
                             ['water', 'Tagihan air', 'Air PDAM terpisah'],
+                            ['electricity', 'Tagihan listrik', 'Listrik terpisah'],
                             ['deposit', 'Deposit', 'Uang jaminan'],
                         ].map(([value, label, desc]) => (
                             <button
@@ -395,12 +397,23 @@ function SimpleInvoiceCreator({activeTenancies, invoices, onJumpToEdit, onCreate
                         </label>
                     </div>}
 
+                    {form.data.type === 'electricity' && <div className="form-grid">
+                        <label className="field" style={{marginTop: 0}}>
+                            Biaya listrik (Rp)
+                            <input type="number" min="1000" step="1000" value={form.data.electricity_amount} onChange={e => form.setData('electricity_amount', e.target.value)} required/>
+                        </label>
+                        <label className="field" style={{marginTop: 0}}>
+                            Pemakaian listrik (kWh · opsional)
+                            <input type="number" step="0.1" min="0" placeholder="Contoh: 38,5" value={form.data.electricity_usage_kwh} onChange={e => form.setData('electricity_usage_kwh', e.target.value)}/>
+                        </label>
+                    </div>}
+
                     {form.data.type === 'deposit' && <label className="field" style={{marginTop: 0}}>
                         Nominal deposit (Rp)
                         <input type="number" min="1000" step="1000" value={form.data.deposit_total} onChange={e => form.setData('deposit_total', e.target.value)} required/>
                     </label>}
 
-                    {['rent', 'water'].includes(form.data.type) && <div className="bill-extras-toggles">
+                    {['rent', 'water', 'electricity'].includes(form.data.type) && <div className="bill-extras-toggles">
                         {form.data.type === 'rent' && <button
                             type="button"
                             className={showWater ? 'is-on' : ''}
@@ -446,7 +459,7 @@ function SimpleInvoiceCreator({activeTenancies, invoices, onJumpToEdit, onCreate
                         <label className="field" style={{marginTop: 0}}>Pemakaian listrik (kWh · opsional)<input type="number" step="0.1" min="0" value={form.data.electricity_usage_kwh} onChange={e => form.setData('electricity_usage_kwh', e.target.value)}/></label>
                     </div>}
 
-                    {showLateFee && ['rent', 'water'].includes(form.data.type) && <div className="bill-extra-box">
+                    {showLateFee && ['rent', 'water', 'electricity'].includes(form.data.type) && <div className="bill-extra-box">
                         <label className="field" style={{marginTop: 0}}>Denda keterlambatan (Rp)<input type="number" min="0" step="1000" value={form.data.late_fee_amount} onChange={e => form.setData('late_fee_amount', e.target.value)}/></label>
                     </div>}
                 </div>

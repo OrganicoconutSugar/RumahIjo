@@ -9,6 +9,9 @@ export function invoiceTitle(invoice) {
     if (invoice?.type === 'water') {
         return Number(invoice?.late_fee_amount || 0) > 0 ? 'Tunggakan air' : 'Tagihan air';
     }
+    if (invoice?.type === 'electricity') {
+        return Number(invoice?.late_fee_amount || 0) > 0 ? 'Tunggakan listrik' : 'Tagihan listrik';
+    }
     if (invoice?.type === 'rent') {
         const hasUtilities = Number(invoice?.water_amount || 0) > 0 || Number(invoice?.electricity_amount || 0) > 0;
         return hasUtilities ? 'Sewa kamar + utilitas' : 'Sewa bulanan kost';

@@ -133,7 +133,7 @@ class OwnerBillingController extends Controller
     {
         $data = $request->validate([
             'tenancy_id' => 'required|integer|exists:tenancies,id',
-            'type' => 'required|in:rent,water,deposit',
+            'type' => 'required|in:rent,water,electricity,deposit',
             'period_start' => 'required|date',
             'period_end' => 'required|date|after_or_equal:period_start',
             'due_date' => 'required|date',
@@ -166,8 +166,8 @@ class OwnerBillingController extends Controller
 
         $rentAmount = $data['type'] === 'rent' ? (int) ($data['rent_amount'] ?? 0) : 0;
         $waterAmount = in_array($data['type'], ['rent', 'water'], true) ? (int) ($data['water_amount'] ?? 0) : 0;
-        $electricityAmount = $data['type'] === 'rent' ? (int) ($data['electricity_amount'] ?? 0) : 0;
-        $lateFeeAmount = in_array($data['type'], ['rent', 'water'], true) ? (int) ($data['late_fee_amount'] ?? 0) : 0;
+        $electricityAmount = in_array($data['type'], ['rent', 'electricity'], true) ? (int) ($data['electricity_amount'] ?? 0) : 0;
+        $lateFeeAmount = in_array($data['type'], ['rent', 'water', 'electricity'], true) ? (int) ($data['late_fee_amount'] ?? 0) : 0;
         $total = $data['type'] === 'deposit'
             ? (int) ($data['deposit_total'] ?? 0)
             : ($rentAmount + $waterAmount + $electricityAmount + $lateFeeAmount);
@@ -176,7 +176,12 @@ class OwnerBillingController extends Controller
             throw ValidationException::withMessages(['amount' => 'Total tagihan minimal Rp1.000.']);
         }
 
-        $prefix = $data['type'] === 'water' ? 'AIR' : ($data['type'] === 'deposit' ? 'DEP' : 'SEWA');
+        $prefix = match ($data['type']) {
+            'water' => 'AIR',
+            'electricity' => 'LISTRIK',
+            'deposit' => 'DEP',
+            default => 'SEWA',
+        };
         $number = 'RIJ-'.$tenancy->room_number.'-'.$prefix.'-'.Carbon::parse($periodStart)->format('Y-m').'-'.random_int(100, 999);
         $status = Carbon::parse($dueDate)->lt(today()) ? 'overdue' : 'unpaid';
 
@@ -193,7 +198,7 @@ class OwnerBillingController extends Controller
                 'water_amount' => $waterAmount,
                 'water_usage_m3' => in_array($data['type'], ['rent', 'water'], true) && isset($data['water_usage_m3']) && $data['water_usage_m3'] !== '' ? (float) $data['water_usage_m3'] : null,
                 'electricity_amount' => $electricityAmount,
-                'electricity_usage_kwh' => $data['type'] === 'rent' && isset($data['electricity_usage_kwh']) && $data['electricity_usage_kwh'] !== '' ? (float) $data['electricity_usage_kwh'] : null,
+                'electricity_usage_kwh' => in_array($data['type'], ['rent', 'electricity'], true) && isset($data['electricity_usage_kwh']) && $data['electricity_usage_kwh'] !== '' ? (float) $data['electricity_usage_kwh'] : null,
                 'late_fee_amount' => $lateFeeAmount,
                 'status' => $status,
             ]);
@@ -256,8 +261,8 @@ class OwnerBillingController extends Controller
 
             $rentAmount = $item->type === 'rent' ? (int) ($data['rent_amount'] ?? 0) : 0;
             $waterAmount = in_array($item->type, ['rent', 'water'], true) ? (int) ($data['water_amount'] ?? 0) : 0;
-            $electricityAmount = $item->type === 'rent' ? (int) ($data['electricity_amount'] ?? 0) : 0;
-            $lateFeeAmount = in_array($item->type, ['rent', 'water'], true) ? (int) ($data['late_fee_amount'] ?? 0) : 0;
+            $electricityAmount = in_array($item->type, ['rent', 'electricity'], true) ? (int) ($data['electricity_amount'] ?? 0) : 0;
+            $lateFeeAmount = in_array($item->type, ['rent', 'water', 'electricity'], true) ? (int) ($data['late_fee_amount'] ?? 0) : 0;
             $total = $item->type === 'deposit'
                 ? (int) ($data['deposit_total'] ?? 0)
                 : ($rentAmount + $waterAmount + $electricityAmount + $lateFeeAmount);
@@ -274,7 +279,7 @@ class OwnerBillingController extends Controller
                 $waterUsage = ($data['water_usage_m3'] !== null && $data['water_usage_m3'] !== '') ? (float) $data['water_usage_m3'] : null;
             }
             $electricityUsage = $item->electricity_usage_kwh;
-            if ($item->type === 'rent' && array_key_exists('electricity_usage_kwh', $data)) {
+            if (in_array($item->type, ['rent', 'electricity'], true) && array_key_exists('electricity_usage_kwh', $data)) {
                 $electricityUsage = ($data['electricity_usage_kwh'] !== null && $data['electricity_usage_kwh'] !== '') ? (float) $data['electricity_usage_kwh'] : null;
             }
 

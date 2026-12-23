@@ -18,7 +18,7 @@ class StoreInvoiceRequest extends FormRequest
     {
         return [
             'tenancy_id' => ['required', 'integer', 'exists:tenancies,id'],
-            'type' => ['required', 'in:rent,water,deposit'],
+            'type' => ['required', 'in:rent,water,electricity,deposit'],
             'period_start' => ['required', 'date'],
             'period_end' => ['required', 'date', 'after_or_equal:period_start'],
             'due_date' => ['required', 'date'],

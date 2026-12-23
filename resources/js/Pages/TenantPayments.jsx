@@ -26,6 +26,9 @@ function InvoiceRow({invoice, selectable, checked, onToggle}) {
     if (invoice.type === 'water' && breakdown.lateFeeAmount > 0) {
         details.push(`Air ${money(breakdown.waterAmount)}`);
     }
+    if (invoice.type === 'electricity' && breakdown.lateFeeAmount > 0) {
+        details.push(`Listrik ${money(breakdown.electricityAmount)}`);
+    }
     if (breakdown.lateFeeAmount > 0) {
         details.push(`Denda ${money(breakdown.lateFeeAmount)}`);
     }
@@ -85,7 +88,7 @@ export default function TenantPayments({invoices}) {
     const next = payable[0] || pending[0];
     const list = useMemo(() => invoices.filter(invoice => (
         filter === 'all' || invoice.status === filter
-    ) && `${invoice.number} ${periodLabel(invoice.period_start)} ${invoiceTitle(invoice)} ${Number(invoice.late_fee_amount || 0) > 0 ? 'denda tunggakan' : ''} ${invoice.type === 'rent' ? 'sewa kamar bulanan air listrik utilitas' : invoice.type === 'water' ? 'tagihan air tunggakan' : 'deposit'}`.toLowerCase().includes(query.toLowerCase().trim())), [invoices, filter, query]);
+    ) && `${invoice.number} ${periodLabel(invoice.period_start)} ${invoiceTitle(invoice)} ${Number(invoice.late_fee_amount || 0) > 0 ? 'denda tunggakan' : ''} ${invoice.type === 'rent' ? 'sewa kamar bulanan air listrik utilitas' : invoice.type === 'water' ? 'tagihan air tunggakan' : invoice.type === 'electricity' ? 'tagihan listrik tunggakan' : 'deposit'}`.toLowerCase().includes(query.toLowerCase().trim())), [invoices, filter, query]);
 
     function toggleInvoice(id) {
         setSelectedIds(current => {
@@ -137,7 +140,7 @@ export default function TenantPayments({invoices}) {
             ].filter(Boolean);
         }
 
-        if (next && ['rent', 'water'].includes(next.type)) {
+        if (next && ['rent', 'water', 'electricity'].includes(next.type)) {
             const b = utilityBreakdown(next);
             return [
                 b.rentAmount > 0 ? {tone: 'neutral', label: 'Sewa kost', amount: b.rentAmount, meta: periodLabel(next.period_start)} : null,

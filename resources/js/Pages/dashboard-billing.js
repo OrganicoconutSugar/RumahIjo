@@ -4,7 +4,7 @@ export function dashboardBilling(invoices) {
     const pending = invoices.filter(invoice => invoice.status === 'pending');
     const sum = bills => bills.reduce((value, invoice) => value + Number(invoice.amount), 0);
 
-    const monthly = invoices.filter(invoice => ['rent', 'water'].includes(invoice.type) && invoice.status !== 'cancelled')
+    const monthly = invoices.filter(invoice => ['rent', 'water', 'electricity'].includes(invoice.type) && invoice.status !== 'cancelled')
         .sort((a, b) => b.period_start.localeCompare(a.period_start));
     const period = monthly[0]?.period_start;
     const current = monthly.filter(invoice => invoice.period_start === period);

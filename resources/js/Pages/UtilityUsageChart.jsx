@@ -8,7 +8,7 @@ export function utilityBreakdown(invoice) {
     const lateFeeAmount = Number(invoice?.late_fee_amount || 0);
     const explicitRent = invoice?.rent_amount;
     const rentAmount = explicitRent === null || explicitRent === undefined
-        ? (invoice?.type === 'water' ? 0 : Math.max(0, Number(invoice?.amount || 0) - waterAmount - electricityAmount - lateFeeAmount))
+        ? (['water', 'electricity'].includes(invoice?.type) ? 0 : Math.max(0, Number(invoice?.amount || 0) - waterAmount - electricityAmount - lateFeeAmount))
         : Number(explicitRent);
 
     return {
@@ -60,7 +60,7 @@ function smoothPath(points) {
 export default function UtilityUsageChart({invoices}) {
     const groupedByPeriod = new Map();
     [...invoices]
-        .filter(invoice => ['rent', 'water'].includes(invoice.type) && (
+        .filter(invoice => ['rent', 'water', 'electricity'].includes(invoice.type) && (
             invoice.water_usage_m3 !== null
             || invoice.electricity_usage_kwh !== null
             || Number(invoice.water_amount) > 0

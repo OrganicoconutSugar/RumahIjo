@@ -12,6 +12,9 @@ function itemSummary(invoice) {
     if (invoice.type === 'water' && b.waterUsage !== null) {
         parts.push(utilityUsageLabel(b.waterUsage, 'm³'));
     }
+    if (invoice.type === 'electricity' && b.electricityUsage !== null) {
+        parts.push(utilityUsageLabel(b.electricityUsage, 'kWh'));
+    }
     if (b.lateFeeAmount > 0) {
         parts.push(`termasuk denda ${money(b.lateFeeAmount)}`);
     }
